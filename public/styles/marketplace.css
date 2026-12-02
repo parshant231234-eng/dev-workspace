@@ -82,26 +82,27 @@ textarea {
 .vk-topbar {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
 }
 
 .vk-brand-wrap {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
+  min-width: 0;
 }
 
 .vk-logo {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
@@ -123,13 +124,13 @@ textarea {
 .vk-nav-links {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .vk-nav-links a {
-  padding: 7px 11px;
+  padding: 6px 9px;
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--ink-soft);
   transition: background 0.18s ease, color 0.18s ease;
@@ -155,25 +156,26 @@ textarea {
 .vk-header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
+  min-width: 0;
   justify-content: flex-end;
 }
 
 .vk-search-wrap {
   position: relative;
-  width: 100%;
-  max-width: 340px;
+  flex: 0 1 220px;
+  min-width: 140px;
 }
 
 .vk-search-form {
   display: flex;
   align-items: center;
-  height: 38px;
+  height: 36px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 0 6px 0 14px;
+  padding: 0 5px 0 12px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -260,14 +262,14 @@ textarea {
 .vk-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 12px;
+  gap: 5px;
+  height: 36px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
