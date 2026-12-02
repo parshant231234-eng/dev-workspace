@@ -213,8 +213,8 @@ export async function renderBagDrawer() {
   const shipNote = makeEl('div');
   shipNote.style.padding = '9px 12px';
   shipNote.style.borderRadius = '8px';
-  shipNote.style.background = '#eef7f2';
-  shipNote.style.color = '#157a55';
+  shipNote.style.background = '#ecfdf5';
+  shipNote.style.color = '#059669';
   shipNote.style.fontSize = '0.8rem';
   shipNote.style.fontWeight = '600';
   shipNote.style.marginBottom = '12px';
@@ -756,10 +756,10 @@ export function initMarketplaceShell(activeCategory = '') {
     <div class="vk-footer-grid">
       <div>
         <div class="vk-logo" style="color:#fff;margin-bottom:10px;">
-          <span class="vk-logo-mark" style="background:#fff;color:#111;">V</span>
+          <span class="vk-logo-mark" style="background:var(--brand-accent);color:#fff;">V</span>
           <span>VASTRAKART</span>
         </div>
-        <p style="font-size:0.86rem;color:#9e9b93;max-width:300px;margin:0;">
+        <p style="font-size:0.84rem;color:#9ca3af;max-width:300px;margin:0;">
           Modern Indian fashion marketplace for everyday linen, handloom ethnic wear, streetwear,
           and independent clothing brands.
         </p>
