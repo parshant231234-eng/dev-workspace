@@ -12,7 +12,15 @@ export const metadata = createPageMetadata({
 });
 
 export default function HomePage() {
-  const featuredProducts = MOCK_PRODUCTS.slice(0, 8);
+  const seenImages = new Set<string>();
+  const featuredProducts = MOCK_PRODUCTS.filter((product) => {
+    const imgUrl = product.images[0]?.url;
+    if (!imgUrl || seenImages.has(imgUrl)) {
+      return false;
+    }
+    seenImages.add(imgUrl);
+    return true;
+  }).slice(0, 8);
 
   return (
     <main className="min-h-screen bg-bg text-text">
