@@ -1,0 +1,15 @@
+export {
+  addToCartSchema,
+  addressSchema,
+  applyCouponSchema,
+  emailSchema,
+  indianPhoneSchema,
+  indianPincodeSchema,
+  loginSchema,
+  newsletterSchema,
+  passwordSchema,
+  pincodeCheckSchema,
+  productQuerySchema,
+  registerSchema,
+  reviewInputSchema,
+} from '@vastrakart/shared';

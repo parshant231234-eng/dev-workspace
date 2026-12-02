@@ -1,0 +1,5 @@
+node_modules/
+dist/
+apps/web/.next/
+coverage/
+package-lock.json
