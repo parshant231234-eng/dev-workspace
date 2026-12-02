@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout — VastraKart.in</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <div id="checkout-view" class="two-col-layout">
+        <form id="checkout-form" class="vk-section">
+          <h2 style="margin-top:0;">1. Delivery Address</h2>
+          <div class="form-grid" style="margin-bottom:20px;">
+            <div class="field">
+              <label for="addr-name">Full Name</label>
+              <input id="addr-name" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addr-phone">10-Digit Mobile Number</label>
+              <input id="addr-phone" type="tel" maxlength="10" pattern="\d{10}" required />
+            </div>
+            <div class="field full">
+              <label for="addr-street">Flat / House No., Building, Street</label>
+              <input id="addr-street" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addr-city">City</label>
+              <input id="addr-city" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addr-pin">6-Digit PIN Code</label>
+              <input id="addr-pin" type="text" maxlength="6" pattern="\d{6}" required />
+            </div>
+          </div>
+
+          <h2>2. Payment Method</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+              <input type="radio" name="payment" value="UPI (GPay / PhonePe)" checked />
+              <span><strong>UPI</strong> — Google Pay, PhonePe, Paytm, BHIM</span>
+            </label>
+            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+              <input type="radio" name="payment" value="Credit / Debit Card" />
+              <span><strong>Card</strong> — Visa, Mastercard, RuPay</span>
+            </label>
+            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+              <input type="radio" name="payment" value="Cash on Delivery" />
+              <span><strong>Cash on Delivery (COD)</strong> — Pay at doorstep</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="place-order-btn" style="width:100%;padding:11px;">
+            Place Your Order
+          </button>
+        </form>
+
+        <aside class="vk-section">
+          <h3 style="margin-top:0;">Order Summary</h3>
+          <div id="checkout-summary">Loading bag…</div>
+        </aside>
+      </div>
+
+      <section id="order-success-view" class="vk-section" style="display:none;max-width:760px;margin:0 auto;"></section>
+    </main>
+
+    <script type="module">
+      import {
+        formatINR,
+        getCart,
+        getProfile,
+        initMarketplaceShell,
+        makeEl,
+        saveCart,
+        saveProfile,
+        showToast,
+      } from '/scripts/shared.js';
+
+      initMarketplaceShell();
+
+      const profile = getProfile();
+      document.getElementById('addr-name').value = profile.fullName || '';
+      document.getElementById('addr-phone').value = profile.phone || '';
+      document.getElementById('addr-street').value = profile.street || '';
+      document.getElementById('addr-city').value = profile.city || '';
+      document.getElementById('addr-pin').value = profile.pincode || '';
+
+      const activePromo = sessionStorage.getItem('vastrakart_promo') || '';
+
+      async function loadSummary() {
+        const cart = getCart();
+        const box = document.getElementById('checkout-summary');
+        if (cart.length === 0) {
+          box.replaceChildren(makeEl('p', '', 'Your bag is empty.'));
+          document.getElementById('place-order-btn').disabled = true;
+          return;
+        }
+        const res = await fetch('/api/cart/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: cart, promoCode: activePromo }),
+        });
+        const quote = await res.json();
+        box.replaceChildren();
+        for (const item of quote.lineItems || []) {
+          const line = makeEl('div', 'summary-line');
+          line.appendChild(makeEl('span', '', `${item.title} (${item.size} × ${item.quantity})`));
+          line.appendChild(makeEl('span', '', formatINR(item.lineTotal)));
+          box.appendChild(line);
+        }
+        if (quote.promoDiscount > 0) {
+          const pLine = makeEl('div', 'summary-line');
+          pLine.appendChild(makeEl('span', '', `Promo (${quote.appliedPromo})`));
+          pLine.appendChild(makeEl('span', '', `-${formatINR(quote.promoDiscount)}`));
+          box.appendChild(pLine);
+        }
+        const del = makeEl('div', 'summary-line');
+        del.appendChild(makeEl('span', '', 'Delivery'));
+        del.appendChild(makeEl('span', '', quote.shippingFee === 0 ? 'FREE' : formatINR(quote.shippingFee)));
+        box.appendChild(del);
+
+        const total = makeEl('div', 'summary-line summary-total');
+        total.appendChild(makeEl('span', '', 'Total Payable'));
+        total.appendChild(makeEl('span', '', formatINR(quote.total)));
+        box.appendChild(total);
+      }
+
+      document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const address = {
+          fullName: document.getElementById('addr-name').value.trim(),
+          phone: document.getElementById('addr-phone').value.trim(),
+          street: document.getElementById('addr-street').value.trim(),
+          city: document.getElementById('addr-city').value.trim(),
+          pincode: document.getElementById('addr-pin').value.trim(),
+        };
+        saveProfile(address);
+
+        const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: getCart(),
+            address,
+            paymentMethod,
+            promoCode: activePromo,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Could not place order');
+          return;
+        }
+
+        saveCart([]);
+        sessionStorage.removeItem('vastrakart_promo');
+        document.getElementById('checkout-view').style.display = 'none';
+        const success = document.getElementById('order-success-view');
+        success.style.display = 'block';
+        success.replaceChildren();
+
+        const title = makeEl('h2', '', '✓ Order Placed Successfully');
+        title.style.color = '#067d62';
+        success.appendChild(title);
+        success.appendChild(makeEl('p', '', `Order ID: ${data.order.id} • Paid via ${data.order.paymentMethod}`));
+        success.appendChild(
+          makeEl(
+            'p',
+            '',
+            `Delivering to ${data.order.address.fullName}, ${data.order.address.street}, ${data.order.address.city} ${data.order.address.pincode}`,
+          ),
+        );
+        success.appendChild(makeEl('p', '', `Total Amount: ${formatINR(data.order.total)}`));
+
+        const actions = makeEl('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '10px';
+        const ordersBtn = makeEl('a', 'btn btn-primary', 'Track My Orders');
+        ordersBtn.href = '/orders';
+        const shopBtn = makeEl('a', 'btn', 'Continue Shopping');
+        shopBtn.href = '/shop';
+        actions.appendChild(ordersBtn);
+        actions.appendChild(shopBtn);
+        success.appendChild(actions);
+      });
+
+      loadSummary();
+    </script>
+  </body>
+</html>

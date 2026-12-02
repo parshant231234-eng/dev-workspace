@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Details — VastraKart.in</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <div id="pdp-breadcrumb" style="font-size:0.83rem;color:#565959;margin-bottom:10px;"></div>
+      <section class="pdp-grid" id="pdp-root">
+        <div style="grid-column:1/-1;padding:24px;">Loading product details…</div>
+      </section>
+
+      <section class="vk-section" style="margin-top:16px;" id="reviews-section">
+        <div class="vk-section-head">
+          <h2>Customer Reviews</h2>
+        </div>
+        <div class="two-col-layout">
+          <div id="review-list"></div>
+          <form id="review-form" style="border:1px solid #d5d9d9;padding:14px;border-radius:6px;background:#f9fafa;">
+            <h3 style="margin-top:0;font-size:1rem;">Write a Product Review</h3>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="rev-author">Your Name</label>
+              <input id="rev-author" type="text" placeholder="e.g. Rohan Verma" required />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="rev-rating">Rating</label>
+              <select id="rev-rating">
+                <option value="5">5 ★ — Excellent quality &amp; fit</option>
+                <option value="4">4 ★ — Good value</option>
+                <option value="3">3 ★ — Average</option>
+                <option value="2">2 ★ — Below expectations</option>
+                <option value="1">1 ★ — Poor</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="rev-comment">Review</label>
+              <textarea id="rev-comment" rows="3" placeholder="Share fit, fabric feel, and wash feedback…" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Review</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="vk-section">
+        <div class="vk-section-head">
+          <h2>More Clothes You May Like</h2>
+          <a href="/shop">Browse all →</a>
+        </div>
+        <div class="product-grid" id="similar-grid"></div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="size-chart-modal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span>Apparel Size Guide (Inches)</span>
+          <button type="button" class="btn btn-sm" id="close-size-chart">✕</button>
+        </div>
+        <div class="modal-body">
+          <table class="inv-table">
+            <thead>
+              <tr><th>Size</th><th>Chest</th><th>Waist</th><th>Shoulder</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>XS</td><td>34–36"</td><td>28–29"</td><td>16.0"</td></tr>
+              <tr><td>S</td><td>36–38"</td><td>30–31"</td><td>16.8"</td></tr>
+              <tr><td>M</td><td>38–40"</td><td>32–33"</td><td>17.5"</td></tr>
+              <tr><td>L</td><td>40–42"</td><td>34–35"</td><td>18.3"</td></tr>
+              <tr><td>XL</td><td>42–44"</td><td>36–37"</td><td>19.0"</td></tr>
+              <tr><td>XXL</td><td>44–46"</td><td>38–40"</td><td>19.8"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import {
+        addToCart,
+        deliveryDateLabel,
+        discountPercent,
+        formatINR,
+        getPinInfo,
+        getWishlist,
+        initMarketplaceShell,
+        makeEl,
+        renderProductCard,
+        showToast,
+        starText,
+        toggleWishlist,
+      } from '/scripts/shared.js';
+
+      initMarketplaceShell();
+
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get('id');
+      const root = document.getElementById('pdp-root');
+      const breadcrumb = document.getElementById('pdp-breadcrumb');
+      const reviewList = document.getElementById('review-list');
+      const similarGrid = document.getElementById('similar-grid');
+      let currentProduct = null;
+      let selectedSize = '';
+      let selectedColor = '';
+
+      function renderReviews(product) {
+        reviewList.replaceChildren();
+        const reviews = product.reviews || [];
+        if (reviews.length === 0) {
+          reviewList.appendChild(makeEl('p', '', 'No reviews yet. Be the first shopper to review!'));
+          return;
+        }
+        for (const rev of reviews) {
+          const card = makeEl('div');
+          card.style.borderBottom = '1px solid #e7e9ec';
+          card.style.padding = '12px 0';
+          const head = makeEl('div');
+          head.style.display = 'flex';
+          head.style.justifyContent = 'space-between';
+          head.style.alignItems = 'center';
+          const author = makeEl('strong', '', rev.author);
+          const date = makeEl('small', '', rev.date || '');
+          date.style.color = '#565959';
+          head.appendChild(author);
+          head.appendChild(date);
+
+          const stars = makeEl('div', 'stars', `${starText(rev.rating)}  `);
+          const ver = makeEl('span', '', rev.verified ? 'Verified Purchase' : '');
+          ver.style.fontSize = '0.76rem';
+          ver.style.color = '#c7511f';
+          ver.style.fontWeight = '700';
+
+          const starWrap = makeEl('div');
+          starWrap.appendChild(stars);
+          starWrap.appendChild(ver);
+
+          card.appendChild(head);
+          card.appendChild(starWrap);
+          card.appendChild(makeEl('p', '', rev.comment));
+          reviewList.appendChild(card);
+        }
+      }
+
+      function renderProduct(product) {
+        currentProduct = product;
+        document.title = `${product.title} — VastraKart.in`;
+        selectedSize = product.sizes?.[0] || 'M';
+        selectedColor = product.colors?.[0]?.name || 'Standard';
+
+        breadcrumb.replaceChildren();
+        const links = [
+          ['Home', '/'],
+          [product.category, `/shop?category=${encodeURIComponent(product.category)}`],
+          [product.subcategory, `/shop?category=${encodeURIComponent(product.category)}`],
+        ];
+        links.forEach(([label, href], idx) => {
+          const a = makeEl('a', '', label);
+          a.href = href;
+          breadcrumb.appendChild(a);
+          if (idx < links.length) breadcrumb.appendChild(document.createTextNode(' › '));
+        });
+        breadcrumb.appendChild(makeEl('span', '', product.title));
+
+        const pct = discountPercent(product.mrp, product.price);
+        const pin = getPinInfo();
+        const wished = getWishlist().includes(product.id);
+
+        const media = makeEl('div', 'pdp-media');
+        const img = document.createElement('img');
+        img.src = product.image;
+        img.alt = product.title;
+        media.appendChild(img);
+
+        const middle = makeEl('div');
+        const brandLink = makeEl('a', '', `Visit the ${product.brand} Store`);
+        brandLink.href = `/shop?q=${encodeURIComponent(product.brand)}`;
+        middle.appendChild(brandLink);
+        middle.appendChild(makeEl('h1', 'pdp-title', product.title));
+
+        const ratingLine = makeEl('div', 'rating-row');
+        ratingLine.appendChild(makeEl('span', '', `${Number(product.rating).toFixed(1)} `));
+        ratingLine.appendChild(makeEl('span', 'stars', starText(product.rating)));
+        ratingLine.appendChild(makeEl('span', '', `${product.reviewCount} ratings`));
+        middle.appendChild(ratingLine);
+
+        const priceBox = makeEl('div', 'pdp-price-box');
+        const priceMain = makeEl('div', 'price-row');
+        if (pct > 0) {
+          const off = makeEl('span', 'price-off', `-${pct}%`);
+          off.style.fontSize = '1.35rem';
+          priceMain.appendChild(off);
+        }
+        const now = makeEl('span', 'price-now', formatINR(product.price));
+        now.style.fontSize = '1.65rem';
+        priceMain.appendChild(now);
+        priceBox.appendChild(priceMain);
+        if (product.mrp > product.price) {
+          priceBox.appendChild(makeEl('div', 'price-mrp', `M.R.P.: ${formatINR(product.mrp)}`));
+        }
+        const tax = makeEl('div', '', 'Inclusive of all taxes • 14-day Easy Exchange & Return');
+        tax.style.fontSize = '0.8rem';
+        tax.style.color = '#565959';
+        tax.style.marginTop = '4px';
+        priceBox.appendChild(tax);
+        middle.appendChild(priceBox);
+
+        // Color selector
+        if (product.colors?.length) {
+          const cHead = makeEl('div', '', `Color: `);
+          cHead.style.fontSize = '0.88rem';
+          cHead.style.marginBottom = '6px';
+          const cVal = makeEl('strong', '', selectedColor);
+          cHead.appendChild(cVal);
+          middle.appendChild(cHead);
+
+          const cPills = makeEl('div', 'size-pills');
+          cPills.style.marginBottom = '14px';
+          product.colors.forEach((c, idx) => {
+            const btn = makeEl('button', `pill-btn ${idx === 0 ? 'active' : ''}`);
+            btn.type = 'button';
+            btn.style.display = 'inline-flex';
+            btn.style.alignItems = 'center';
+            btn.style.gap = '6px';
+            const dot = makeEl('span', 'swatch-dot');
+            dot.style.background = c.hex;
+            btn.appendChild(dot);
+            btn.appendChild(document.createTextNode(c.name));
+            btn.addEventListener('click', () => {
+              selectedColor = c.name;
+              cVal.textContent = c.name;
+              cPills.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+            });
+            cPills.appendChild(btn);
+          });
+          middle.appendChild(cPills);
+        }
+
+        // Size selector + size chart trigger
+        const sHead = makeEl('div');
+        sHead.style.display = 'flex';
+        sHead.style.justifyContent = 'space-between';
+        sHead.style.alignItems = 'center';
+        sHead.style.marginBottom = '6px';
+        const sLabel = makeEl('span', '', 'Size: ');
+        sLabel.style.fontSize = '0.88rem';
+        const sVal = makeEl('strong', '', selectedSize);
+        sLabel.appendChild(sVal);
+        const guideBtn = makeEl('button', 'filter-link', 'Size Chart');
+        guideBtn.type = 'button';
+        guideBtn.style.color = '#007185';
+        guideBtn.addEventListener('click', () => {
+          document.getElementById('size-chart-modal').classList.add('open');
+        });
+        sHead.appendChild(sLabel);
+        sHead.appendChild(guideBtn);
+        middle.appendChild(sHead);
+
+        const sPills = makeEl('div', 'size-pills');
+        sPills.style.marginBottom = '16px';
+        (product.sizes || ['M']).forEach((sz, idx) => {
+          const btn = makeEl('button', `pill-btn ${idx === 0 ? 'active' : ''}`, sz);
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            selectedSize = sz;
+            sVal.textContent = sz;
+            sPills.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+          sPills.appendChild(btn);
+        });
+        middle.appendChild(sPills);
+
+        middle.appendChild(makeEl('h4', '', 'About this item'));
+        const descP = makeEl('p', '', product.description);
+        descP.style.fontSize = '0.9rem';
+        middle.appendChild(descP);
+
+        const specs = makeEl('table', 'specs-table');
+        [
+          ['Fabric', product.fabric],
+          ['Fit Type', product.fit],
+          ['Wash Care', product.care],
+          ['Department', `${product.category} › ${product.subcategory}`],
+          ['Sold By', product.seller],
+        ].forEach(([k, v]) => {
+          const tr = document.createElement('tr');
+          tr.appendChild(makeEl('th', '', k));
+          tr.appendChild(makeEl('td', '', v));
+          specs.appendChild(tr);
+        });
+        middle.appendChild(specs);
+
+        // Buy box
+        const buyBox = makeEl('aside', 'pdp-buy-box');
+        buyBox.appendChild(makeEl('div', 'price-now', formatINR(product.price)));
+        const delText = makeEl(
+          'div',
+          '',
+          `${product.price >= 999 ? 'FREE delivery' : '₹79 delivery'} by ${deliveryDateLabel(product.deliveryDays)} to ${pin.city} (${pin.pincode})`,
+        );
+        delText.style.fontSize = '0.84rem';
+        buyBox.appendChild(delText);
+
+        const stockLabel = makeEl(
+          'div',
+          '',
+          product.stock > 0 ? `In stock (${product.stock} available)` : 'Currently unavailable',
+        );
+        stockLabel.style.fontWeight = '700';
+        stockLabel.style.color = product.stock > 0 ? '#067d62' : '#cc0c39';
+        buyBox.appendChild(stockLabel);
+
+        const qtyWrap = makeEl('label');
+        qtyWrap.style.fontSize = '0.85rem';
+        qtyWrap.textContent = 'Quantity: ';
+        const qtySelect = document.createElement('select');
+        qtySelect.style.padding = '4px 8px';
+        qtySelect.style.borderRadius = '4px';
+        for (let i = 1; i <= Math.min(10, Math.max(1, product.stock)); i += 1) {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = String(i);
+          qtySelect.appendChild(opt);
+        }
+        qtyWrap.appendChild(qtySelect);
+        buyBox.appendChild(qtyWrap);
+
+        const addBtn = makeEl('button', 'btn btn-primary', 'Add to Shopping Bag');
+        addBtn.type = 'button';
+        addBtn.disabled = product.stock <= 0;
+        addBtn.addEventListener('click', () => {
+          addToCart({
+            productId: product.id,
+            size: selectedSize,
+            color: selectedColor,
+            quantity: Number.parseInt(qtySelect.value, 10) || 1,
+          });
+        });
+
+        const buyBtn = makeEl('button', 'btn btn-buy', 'Buy Now');
+        buyBtn.type = 'button';
+        buyBtn.disabled = product.stock <= 0;
+        buyBtn.addEventListener('click', () => {
+          addToCart({
+            productId: product.id,
+            size: selectedSize,
+            color: selectedColor,
+            quantity: Number.parseInt(qtySelect.value, 10) || 1,
+          });
+          window.location.href = '/checkout';
+        });
+
+        const wishBtn = makeEl(
+          'button',
+          'btn',
+          wished ? '♥ Saved in Wishlist' : '♡ Add to Wishlist',
+        );
+        wishBtn.type = 'button';
+        wishBtn.addEventListener('click', () => {
+          const active = toggleWishlist(product.id);
+          wishBtn.textContent = active ? '♥ Saved in Wishlist' : '♡ Add to Wishlist';
+        });
+
+        const trust = makeEl('div', '', `Ships from VastraKart Fulfillment • Sold by ${product.seller}`);
+        trust.style.fontSize = '0.78rem';
+        trust.style.color = '#565959';
+        trust.style.paddingTop = '6px';
+        trust.style.borderTop = '1px solid #e7e9ec';
+
+        buyBox.appendChild(addBtn);
+        buyBox.appendChild(buyBtn);
+        buyBox.appendChild(wishBtn);
+        buyBox.appendChild(trust);
+
+        root.replaceChildren(media, middle, buyBox);
+        renderReviews(product);
+      }
+
+      async function init() {
+        if (!productId) {
+          window.location.href = '/shop';
+          return;
+        }
+        const res = await fetch(`/api/products/${encodeURIComponent(productId)}`);
+        if (!res.ok) {
+          root.replaceChildren(makeEl('div', '', 'Product not found.'));
+          return;
+        }
+        const data = await res.json();
+        renderProduct(data.item);
+
+        const simRes = await fetch(
+          `/api/products?category=${encodeURIComponent(data.item.category)}`,
+        );
+        const simData = await simRes.json();
+        similarGrid.replaceChildren();
+        const others = (simData.items || []).filter((i) => i.id !== data.item.id).slice(0, 4);
+        const fillRes =
+          others.length < 4 ? await (await fetch('/api/products?sort=rating')).json() : null;
+        const pool =
+          others.length >= 4
+            ? others
+            : [
+                ...others,
+                ...(fillRes?.items || []).filter(
+                  (i) => i.id !== data.item.id && !others.some((o) => o.id === i.id),
+                ),
+              ].slice(0, 4);
+        for (const item of pool) {
+          similarGrid.appendChild(renderProductCard(item));
+        }
+      }
+
+      document.getElementById('close-size-chart').addEventListener('click', () => {
+        document.getElementById('size-chart-modal').classList.remove('open');
+      });
+      document.getElementById('size-chart-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'size-chart-modal') e.target.classList.remove('open');
+      });
+
+      document.getElementById('review-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentProduct) return;
+        const payload = {
+          author: document.getElementById('rev-author').value,
+          rating: Number(document.getElementById('rev-rating').value),
+          comment: document.getElementById('rev-comment').value,
+        };
+        const res = await fetch(`/api/products/${encodeURIComponent(currentProduct.id)}/reviews`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Could not post review');
+          return;
+        }
+        document.getElementById('review-form').reset();
+        renderProduct(data.product);
+        showToast('Thank you! Review published.');
+      });
+
+      init();
+    </script>
+  </body>
+</html>

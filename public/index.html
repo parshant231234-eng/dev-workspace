@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VastraKart.in — Everyday, Ethnic &amp; Streetwear Clothing Marketplace</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <section class="vk-hero" aria-label="Featured seasonal wardrobe">
+        <img
+          class="vk-hero-img"
+          src="/images/hero-wardrobe.jpg"
+          alt="Sunlit wardrobe studio featuring linen shirts, denim jackets, and knitwear"
+        />
+        <div class="vk-hero-overlay">
+          <span class="vk-hero-kicker">Season Wardrobe • Up to 45% Off</span>
+          <h1>Every style, every fit, crafted for daily wear.</h1>
+          <p>
+            Pure linen shirts, handloom kurtas, selvedge denim, kids sets, and activewear — with
+            free delivery above ₹999 and 14-day easy returns.
+          </p>
+          <div class="vk-hero-actions">
+            <a class="btn btn-primary" href="/shop">Shop All Clothing</a>
+            <a class="btn btn-dark" href="/sell">Sell Your Clothes →</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="quad-grid" aria-label="Shop by category">
+        <article class="quad-card">
+          <h3>Men's Everyday &amp; Festive</h3>
+          <div class="quad-tiles">
+            <a class="quad-tile" href="/shop?category=Men&q=Linen">
+              <img src="/images/men-linen-shirt.jpg" alt="Pure linen shirts" />
+              <span>Linen Shirts</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Men&q=Jeans">
+              <img src="/images/men-denim-jeans.jpg" alt="Selvedge denim jeans" />
+              <span>Selvedge Denim</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Men&q=Hoodie">
+              <img src="/images/men-hoodie.jpg" alt="Heavyweight hoodies" />
+              <span>420 GSM Hoodies</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Ethnic&q=Jacquard">
+              <img src="/images/men-festive-kurta.jpg" alt="Festive kurtas" />
+              <span>Festive Kurtas</span>
+            </a>
+          </div>
+          <a href="/shop?category=Men">Explore Men's Store →</a>
+        </article>
+
+        <article class="quad-card">
+          <h3>Women's Western &amp; Ethnic</h3>
+          <div class="quad-tiles">
+            <a class="quad-tile" href="/shop?category=Ethnic&q=Block-Print">
+              <img src="/images/women-kurta.jpg" alt="Handloom kurta sets" />
+              <span>Kurta Sets</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Women&q=Dress">
+              <img src="/images/women-midi-dress.jpg" alt="Pleated wrap dresses" />
+              <span>Midi Dresses</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Women&q=Blazer">
+              <img src="/images/women-blazer.jpg" alt="Tailored work blazers" />
+              <span>Work Blazers</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Women&q=Jeans">
+              <img src="/images/women-jeans.jpg" alt="High-rise vintage jeans" />
+              <span>High-Rise Denim</span>
+            </a>
+          </div>
+          <a href="/shop?category=Women">Explore Women's Store →</a>
+        </article>
+
+        <article class="quad-card">
+          <h3>Kids, Activewear &amp; Travel</h3>
+          <div class="quad-tiles">
+            <a class="quad-tile" href="/shop?category=Kids">
+              <img src="/images/kids-set.jpg" alt="Kids cotton co-ord sets" />
+              <span>Kids Co-ord Sets</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Activewear">
+              <img src="/images/active-windbreaker.jpg" alt="Running windbreakers" />
+              <span>Running Jackets</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Footwear">
+              <img src="/images/footwear-sneakers.jpg" alt="Leather court sneakers" />
+              <span>Everyday Sneakers</span>
+            </a>
+            <a class="quad-tile" href="/shop?category=Accessories">
+              <img src="/images/accessories-tote.jpg" alt="Canvas work totes" />
+              <span>Canvas Totes</span>
+            </a>
+          </div>
+          <a href="/shop?deals=1">Shop All Deals →</a>
+        </article>
+
+        <article class="quad-card" style="justify-content: space-between; background: #f8f7f4;">
+          <div>
+            <h3>Sell Every Type of Clothes</h3>
+            <p style="font-size:0.88rem;color:#565959;margin:8px 0 14px;">
+              Have shirts, kurtas, denim, kids wear, or footwear to sell? List new items with real
+              sizing, fabric details, photos, and live stock tracking.
+            </p>
+            <ul style="padding-left:18px;margin:0;font-size:0.84rem;color:#373a3c;line-height:1.7;">
+              <li>Upload your own apparel photo</li>
+              <li>Set MRP, deal price &amp; sizes</li>
+              <li>Instant live store listing</li>
+              <li>Inline price &amp; inventory edits</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="/sell" style="width:100%;">Open Seller Studio</a>
+        </article>
+      </section>
+
+      <section class="vk-section">
+        <div class="vk-section-head">
+          <h2>Today's Wardrobe Deals (35%+ Off)</h2>
+          <a href="/shop?deals=1">See all deals →</a>
+        </div>
+        <div class="product-grid" id="deals-grid"></div>
+      </section>
+
+      <section class="vk-section">
+        <div class="vk-section-head">
+          <h2>Bestsellers Across All Categories</h2>
+          <a href="/shop">Browse full catalog →</a>
+        </div>
+        <div class="product-grid" id="bestsellers-grid"></div>
+      </section>
+
+      <section class="seller-banner">
+        <div>
+          <h2>Launch your clothing line on VastraKart</h2>
+          <p>
+            Add Men, Women, Kids, Ethnic, Activewear, or Footwear listings in seconds and manage
+            orders from one place.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="/sell">+ List a Product Now</a>
+      </section>
+    </main>
+
+    <script type="module">
+      import { initMarketplaceShell, renderProductCard } from '/scripts/shared.js';
+
+      initMarketplaceShell('all');
+
+      async function loadHome() {
+        const [dealsRes, bestRes] = await Promise.all([
+          fetch('/api/products?dealsOnly=1&sort=discount'),
+          fetch('/api/products?sort=rating'),
+        ]);
+        const dealsData = await dealsRes.json();
+        const bestData = await bestRes.json();
+
+        const dealsGrid = document.getElementById('deals-grid');
+        for (const item of (dealsData.items || []).slice(0, 4)) {
+          dealsGrid.appendChild(renderProductCard(item));
+        }
+
+        const bestGrid = document.getElementById('bestsellers-grid');
+        for (const item of (bestData.items || []).slice(0, 8)) {
+          bestGrid.appendChild(renderProductCard(item));
+        }
+      }
+
+      loadHome();
+    </script>
+  </body>
+</html>

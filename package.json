@@ -1,0 +1,11 @@
+{
+  "name": "vastrakart-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VastraKart — Multi-page Indian Fashion & Apparel Marketplace with Seller Studio",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

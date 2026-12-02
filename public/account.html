@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Account — VastraKart.in</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <div class="quad-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <a class="quad-card" href="/orders">
+          <h3>Your Orders</h3>
+          <span style="color:#565959;font-size:0.88rem;">Track packages, view invoices &amp; delivery status</span>
+        </a>
+        <a class="quad-card" href="/wishlist">
+          <h3>Saved Wishlist</h3>
+          <span style="color:#565959;font-size:0.88rem;">Move saved outfits directly to your bag</span>
+        </a>
+        <a class="quad-card" href="/sell">
+          <h3>Seller Studio</h3>
+          <span style="color:#565959;font-size:0.88rem;">Add new clothes, set prices &amp; manage stock</span>
+        </a>
+      </div>
+
+      <section class="vk-section" style="max-width:740px;">
+        <h2 style="margin-top:0;">Default Delivery Address</h2>
+        <form id="profile-form" class="form-grid">
+          <div class="field">
+            <label for="prof-name">Full Name</label>
+            <input id="prof-name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="prof-phone">Mobile Number</label>
+            <input id="prof-phone" type="tel" maxlength="10" pattern="\d{10}" required />
+          </div>
+          <div class="field full">
+            <label for="prof-street">Street Address</label>
+            <input id="prof-street" type="text" required />
+          </div>
+          <div class="field">
+            <label for="prof-city">City</label>
+            <input id="prof-city" type="text" required />
+          </div>
+          <div class="field">
+            <label for="prof-pin">PIN Code</label>
+            <input id="prof-pin" type="text" maxlength="6" pattern="\d{6}" required />
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-primary" style="width:fit-content;">
+              Save Address
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        getProfile,
+        initMarketplaceShell,
+        saveProfile,
+        setPinInfo,
+        showToast,
+      } from '/scripts/shared.js';
+
+      initMarketplaceShell();
+      const profile = getProfile();
+      document.getElementById('prof-name').value = profile.fullName || '';
+      document.getElementById('prof-phone').value = profile.phone || '';
+      document.getElementById('prof-street').value = profile.street || '';
+      document.getElementById('prof-city').value = profile.city || '';
+      document.getElementById('prof-pin').value = profile.pincode || '';
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const next = {
+          fullName: document.getElementById('prof-name').value.trim(),
+          phone: document.getElementById('prof-phone').value.trim(),
+          street: document.getElementById('prof-street').value.trim(),
+          city: document.getElementById('prof-city').value.trim(),
+          pincode: document.getElementById('prof-pin').value.trim(),
+        };
+        saveProfile(next);
+        setPinInfo(next.pincode, next.city);
+        const pinLabel = document.getElementById('vk-pin-label');
+        if (pinLabel) pinLabel.textContent = `${next.city} ${next.pincode}`;
+        showToast('Delivery profile saved');
+      });
+    </script>
+  </body>
+</html>

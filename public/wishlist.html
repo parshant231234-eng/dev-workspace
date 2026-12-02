@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saved Wishlist — VastraKart.in</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <section class="vk-section">
+        <div class="vk-section-head">
+          <h2>Your Saved Wishlist</h2>
+          <a href="/shop">Explore more clothes →</a>
+        </div>
+        <div class="product-grid" id="wish-grid"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        getWishlist,
+        initMarketplaceShell,
+        makeEl,
+        renderProductCard,
+      } from '/scripts/shared.js';
+
+      initMarketplaceShell();
+
+      async function loadWishlist() {
+        const ids = new Set(getWishlist());
+        const grid = document.getElementById('wish-grid');
+        if (ids.size === 0) {
+          const box = makeEl('div');
+          box.appendChild(makeEl('p', '', 'No saved clothes yet. Tap the ♡ icon on any product to save it here.'));
+          const btn = makeEl('a', 'btn btn-primary', 'Browse Clothing');
+          btn.href = '/shop';
+          box.appendChild(btn);
+          grid.replaceChildren(box);
+          return;
+        }
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        const saved = (data.items || []).filter((item) => ids.has(item.id));
+        grid.replaceChildren();
+        for (const item of saved) {
+          grid.appendChild(renderProductCard(item));
+        }
+      }
+
+      loadWishlist();
+    </script>
+  </body>
+</html>

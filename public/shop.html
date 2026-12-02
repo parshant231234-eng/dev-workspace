@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop Clothing &amp; Apparel — VastraKart.in</title>
+    <link rel="stylesheet" href="/styles/marketplace.css" />
+  </head>
+  <body>
+    <main class="vk-container">
+      <div class="shop-layout">
+        <aside class="filter-sidebar" aria-label="Catalog filters">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:0.98rem;">Filters</strong>
+            <button type="button" class="filter-link" id="clear-filters" style="color:#007185;">
+              Reset all
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <h4>Department</h4>
+            <div class="filter-list" id="cat-filters">
+              <button type="button" class="filter-link" data-cat="all">All Clothing</button>
+              <button type="button" class="filter-link" data-cat="Men">Men</button>
+              <button type="button" class="filter-link" data-cat="Women">Women</button>
+              <button type="button" class="filter-link" data-cat="Kids">Kids</button>
+              <button type="button" class="filter-link" data-cat="Ethnic">Ethnic &amp; Festive</button>
+              <button type="button" class="filter-link" data-cat="Activewear">Activewear</button>
+              <button type="button" class="filter-link" data-cat="Footwear">Footwear</button>
+              <button type="button" class="filter-link" data-cat="Accessories">Accessories</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Size</h4>
+            <div class="size-pills" id="size-filters">
+              <button type="button" class="pill-btn" data-size="">Any</button>
+              <button type="button" class="pill-btn" data-size="XS">XS</button>
+              <button type="button" class="pill-btn" data-size="S">S</button>
+              <button type="button" class="pill-btn" data-size="M">M</button>
+              <button type="button" class="pill-btn" data-size="L">L</button>
+              <button type="button" class="pill-btn" data-size="XL">XL</button>
+              <button type="button" class="pill-btn" data-size="XXL">XXL</button>
+              <button type="button" class="pill-btn" data-size="30">30</button>
+              <button type="button" class="pill-btn" data-size="32">32</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Price (₹)</h4>
+            <div class="filter-list" id="price-filters">
+              <button type="button" class="filter-link" data-min="" data-max="">All Prices</button>
+              <button type="button" class="filter-link" data-min="0" data-max="1500">Under ₹1,500</button>
+              <button type="button" class="filter-link" data-min="1500" data-max="2200">₹1,500 – ₹2,200</button>
+              <button type="button" class="filter-link" data-min="2200" data-max="">₹2,200 &amp; above</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Customer Review</h4>
+            <div class="filter-list" id="rating-filters">
+              <button type="button" class="filter-link" data-rating="">All Ratings</button>
+              <button type="button" class="filter-link" data-rating="4.5">4.5★ &amp; above</button>
+              <button type="button" class="filter-link" data-rating="4">4.0★ &amp; above</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Availability &amp; Deals</h4>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;margin-bottom:6px;cursor:pointer;">
+              <input type="checkbox" id="filter-instock" /> In Stock only
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;">
+              <input type="checkbox" id="filter-deals" /> 35%+ Deals only
+            </label>
+          </div>
+        </aside>
+
+        <section>
+          <div class="results-bar">
+            <div id="results-summary">Loading clothing catalog…</div>
+            <label style="display:flex;align-items:center;gap:6px;">
+              <span>Sort by:</span>
+              <select id="sort-select" style="padding:5px 8px;border:1px solid #d5d9d9;border-radius:4px;background:#f0f2f2;">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating">Avg. Customer Review</option>
+                <option value="discount">Biggest Discount</option>
+                <option value="newest">Newest Arrivals</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="product-grid" id="shop-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module">
+      import { initMarketplaceShell, makeEl, renderProductCard } from '/scripts/shared.js';
+
+      const params = new URLSearchParams(window.location.search);
+      const filters = {
+        q: params.get('q') || '',
+        category: params.get('category') || 'all',
+        size: params.get('size') || '',
+        minPrice: params.get('minPrice') || '',
+        maxPrice: params.get('maxPrice') || '',
+        minRating: params.get('minRating') || '',
+        inStock: params.get('inStock') === '1',
+        dealsOnly: params.get('deals') === '1' || params.get('dealsOnly') === '1',
+        sort: params.get('sort') || 'featured',
+      };
+
+      initMarketplaceShell(filters.category);
+
+      const shopGrid = document.getElementById('shop-grid');
+      const summary = document.getElementById('results-summary');
+      const sortSelect = document.getElementById('sort-select');
+      const inStockEl = document.getElementById('filter-instock');
+      const dealsEl = document.getElementById('filter-deals');
+
+      sortSelect.value = filters.sort;
+      inStockEl.checked = filters.inStock;
+      dealsEl.checked = filters.dealsOnly;
+
+      function syncActiveButtons() {
+        document.querySelectorAll('#cat-filters [data-cat]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.cat.toLowerCase() === filters.category.toLowerCase());
+        });
+        document.querySelectorAll('#size-filters [data-size]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.size === filters.size);
+        });
+        document.querySelectorAll('#price-filters [data-min]').forEach((btn) => {
+          btn.classList.toggle(
+            'active',
+            btn.dataset.min === filters.minPrice && btn.dataset.max === filters.maxPrice,
+          );
+        });
+        document.querySelectorAll('#rating-filters [data-rating]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.rating === filters.minRating);
+        });
+      }
+
+      async function fetchAndRender() {
+        syncActiveButtons();
+        const qs = new URLSearchParams();
+        if (filters.q) qs.set('q', filters.q);
+        if (filters.category && filters.category !== 'all') qs.set('category', filters.category);
+        if (filters.size) qs.set('size', filters.size);
+        if (filters.minPrice !== '') qs.set('minPrice', filters.minPrice);
+        if (filters.maxPrice !== '') qs.set('maxPrice', filters.maxPrice);
+        if (filters.minRating !== '') qs.set('minRating', filters.minRating);
+        if (filters.inStock) qs.set('inStock', '1');
+        if (filters.dealsOnly) qs.set('dealsOnly', '1');
+        if (filters.sort) qs.set('sort', filters.sort);
+
+        const res = await fetch(`/api/products?${qs.toString()}`);
+        const data = await res.json();
+        const items = data.items || [];
+
+        const descParts = [];
+        if (filters.category !== 'all') descParts.push(filters.category);
+        if (filters.q) descParts.push(`"${filters.q}"`);
+        if (filters.size) descParts.push(`Size ${filters.size}`);
+        if (filters.dealsOnly) descParts.push('Deals');
+        const label = descParts.length ? ` in ${descParts.join(' • ')}` : '';
+        summary.textContent = `Showing ${items.length} result${items.length === 1 ? '' : 's'}${label}`;
+
+        shopGrid.replaceChildren();
+        if (items.length === 0) {
+          const empty = makeEl('div', 'vk-section');
+          empty.style.gridColumn = '1 / -1';
+          empty.appendChild(makeEl('h3', '', 'No clothes match your current filters'));
+          empty.appendChild(makeEl('p', '', 'Try clearing filters or search another clothing style.'));
+          const resetBtn = makeEl('button', 'btn btn-primary', 'Reset Filters');
+          resetBtn.addEventListener('click', resetFilters);
+          empty.appendChild(resetBtn);
+          shopGrid.appendChild(empty);
+          return;
+        }
+
+        for (const item of items) {
+          shopGrid.appendChild(renderProductCard(item));
+        }
+      }
+
+      function resetFilters() {
+        filters.q = '';
+        filters.category = 'all';
+        filters.size = '';
+        filters.minPrice = '';
+        filters.maxPrice = '';
+        filters.minRating = '';
+        filters.inStock = false;
+        filters.dealsOnly = false;
+        filters.sort = 'featured';
+        sortSelect.value = 'featured';
+        inStockEl.checked = false;
+        dealsEl.checked = false;
+        document.getElementById('vk-search-input').value = '';
+        fetchAndRender();
+      }
+
+      document.querySelectorAll('#cat-filters [data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filters.category = btn.dataset.cat;
+          fetchAndRender();
+        });
+      });
+      document.querySelectorAll('#size-filters [data-size]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filters.size = btn.dataset.size;
+          fetchAndRender();
+        });
+      });
+      document.querySelectorAll('#price-filters [data-min]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filters.minPrice = btn.dataset.min;
+          filters.maxPrice = btn.dataset.max;
+          fetchAndRender();
+        });
+      });
+      document.querySelectorAll('#rating-filters [data-rating]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filters.minRating = btn.dataset.rating;
+          fetchAndRender();
+        });
+      });
+      inStockEl.addEventListener('change', () => {
+        filters.inStock = inStockEl.checked;
+        fetchAndRender();
+      });
+      dealsEl.addEventListener('change', () => {
+        filters.dealsOnly = dealsEl.checked;
+        fetchAndRender();
+      });
+      sortSelect.addEventListener('change', () => {
+        filters.sort = sortSelect.value;
+        fetchAndRender();
+      });
+      document.getElementById('clear-filters').addEventListener('click', resetFilters);
+
+      fetchAndRender();
+    </script>
+  </body>
+</html>
