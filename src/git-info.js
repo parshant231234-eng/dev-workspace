@@ -84,7 +84,10 @@ export function extractRepoSlug(remoteUrl) {
 }
 
 async function runGit(repoDir, args, timeout = 3000) {
-  const { stdout } = await execFileAsync('git', ['-C', repoDir, ...args], { timeout });
+  const { stdout } = await execFileAsync('git', ['-C', repoDir, ...args], {
+    timeout,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
   return stdout;
 }
 
