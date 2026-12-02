@@ -1,6 +1,9 @@
 {
   "name": "dev-workspace",
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
   "forwardPorts": [3000, 8000, 8080],
   "postCreateCommand": "echo 'Codespace ready!'",
   "customizations": {
