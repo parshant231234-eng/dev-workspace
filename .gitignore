@@ -13,7 +13,7 @@ coverage/
 *.log
 npm-debug.log*
 .turbo/
-data/
+/data/
 __pycache__/
 *.pyc
 .venv/
