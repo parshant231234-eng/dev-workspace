@@ -1,0 +1,13 @@
+{
+  "name": "dev-workspace",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [3000, 8000, 8080],
+  "postCreateCommand": "echo 'Codespace ready!'",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
