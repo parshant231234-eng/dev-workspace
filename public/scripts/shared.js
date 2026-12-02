@@ -485,13 +485,85 @@ export function initMarketplaceShell(activeCategory = '') {
           <span>VASTRAKART</span>
         </a>
         <nav class="vk-nav-links" aria-label="Primary departments">
-          <a href="/shop" class="${pathname === '/shop' && !activeCategory ? 'active' : ''}">All Drops</a>
-          <a href="/shop?category=Men" class="${activeCategory === 'Men' ? 'active' : ''}">Men</a>
-          <a href="/shop?category=Women" class="${activeCategory === 'Women' ? 'active' : ''}">Women</a>
-          <a href="/shop?category=Ethnic" class="${activeCategory === 'Ethnic' ? 'active' : ''}">Ethnic</a>
-          <a href="/shop?category=Kids" class="${activeCategory === 'Kids' ? 'active' : ''}">Kids</a>
-          <a href="/shop?category=Activewear" class="${activeCategory === 'Activewear' ? 'active' : ''}">Active</a>
-          <a href="/shop?category=Footwear" class="${activeCategory === 'Footwear' ? 'active' : ''}">Footwear</a>
+          <div class="vk-nav-item">
+            <a href="/shop" class="vk-nav-trigger ${pathname === '/shop' && !activeCategory ? 'active' : ''}">
+              <span>Shop</span><span class="vk-caret">▾</span>
+            </a>
+            <div class="vk-dropdown mega">
+              <div class="vk-drop-col">
+                <h5>Departments</h5>
+                <a href="/shop">All Clothing</a>
+                <a href="/shop?category=Men">Men</a>
+                <a href="/shop?category=Women">Women</a>
+                <a href="/shop?category=Kids">Kids (2–12Y)</a>
+                <a href="/shop?deals=1">Deals (35%+ Off)</a>
+              </div>
+              <div class="vk-drop-col">
+                <h5>Styles</h5>
+                <a href="/shop?q=Linen">Linen &amp; Shirts</a>
+                <a href="/shop?q=Jeans">Denim &amp; Jeans</a>
+                <a href="/shop?category=Ethnic">Kurtas &amp; Ethnic</a>
+                <a href="/shop?q=Dress">Dresses &amp; Blazers</a>
+                <a href="/shop?q=Hoodie">Fleece Hoodies</a>
+              </div>
+              <div class="vk-drop-col">
+                <h5>Lifestyle</h5>
+                <a href="/shop?category=Activewear">Activewear</a>
+                <a href="/shop?category=Footwear">Sneakers</a>
+                <a href="/shop?category=Accessories">Canvas Totes</a>
+                <a href="/shop?sort=newest">New Arrivals</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="vk-nav-item">
+            <a href="/shop?category=Men" class="vk-nav-trigger ${activeCategory === 'Men' ? 'active' : ''}">
+              <span>Men</span><span class="vk-caret">▾</span>
+            </a>
+            <div class="vk-dropdown">
+              <div class="vk-drop-col">
+                <h5>Men's Clothing</h5>
+                <a href="/shop?category=Men&q=Linen">Linen Shirts</a>
+                <a href="/shop?category=Men&q=Jeans">Selvedge Denim</a>
+                <a href="/shop?category=Men&q=Hoodie">420 GSM Hoodies</a>
+                <a href="/shop?category=Ethnic&q=Jacquard">Festive Kurtas</a>
+                <a href="/shop?category=Men">View All Men →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="vk-nav-item">
+            <a href="/shop?category=Women" class="vk-nav-trigger ${activeCategory === 'Women' ? 'active' : ''}">
+              <span>Women</span><span class="vk-caret">▾</span>
+            </a>
+            <div class="vk-dropdown">
+              <div class="vk-drop-col">
+                <h5>Women's Clothing</h5>
+                <a href="/shop?category=Women&q=Dress">Midi &amp; Wrap Dresses</a>
+                <a href="/shop?category=Women&q=Blazer">Tailored Blazers</a>
+                <a href="/shop?category=Women&q=Jeans">High-Rise Jeans</a>
+                <a href="/shop?category=Ethnic&q=Block-Print">Kurta &amp; Dupatta Sets</a>
+                <a href="/shop?category=Women">View All Women →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="vk-nav-item">
+            <button type="button" class="vk-nav-trigger ${['Ethnic', 'Kids', 'Activewear', 'Footwear', 'Accessories'].includes(activeCategory) ? 'active' : ''}">
+              <span>Collections</span><span class="vk-caret">▾</span>
+            </button>
+            <div class="vk-dropdown">
+              <div class="vk-drop-col">
+                <h5>More Categories</h5>
+                <a href="/shop?category=Ethnic">Ethnic &amp; Festive</a>
+                <a href="/shop?category=Kids">Kids Co-ord Sets</a>
+                <a href="/shop?category=Activewear">Running &amp; Activewear</a>
+                <a href="/shop?category=Footwear">Everyday Sneakers</a>
+                <a href="/shop?category=Accessories">Canvas Totes &amp; Bags</a>
+              </div>
+            </div>
+          </div>
+
           <a href="/sell" class="sell-cta ${pathname === '/sell' ? 'active' : ''}">+ Sell Studio</a>
         </nav>
       </div>
@@ -602,8 +674,21 @@ export function initMarketplaceShell(activeCategory = '') {
     }, 180);
   });
 
+  header.querySelectorAll('button.vk-nav-trigger').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const parent = btn.closest('.vk-nav-item');
+      const wasOpen = parent.classList.contains('open');
+      header.querySelectorAll('.vk-nav-item.open').forEach((n) => n.classList.remove('open'));
+      if (!wasOpen) parent.classList.add('open');
+    });
+  });
+
   document.addEventListener('click', (e) => {
-    if (!header.contains(e.target)) suggestBox.classList.remove('open');
+    if (!header.contains(e.target)) {
+      suggestBox.classList.remove('open');
+      header.querySelectorAll('.vk-nav-item.open').forEach((n) => n.classList.remove('open'));
+    }
   });
 
   // PIN code modal
