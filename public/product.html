@@ -3,24 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Product Details — VastraKart.in</title>
+    <title>Product Details — VASTRAKART</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
     <main class="vk-container">
-      <div id="pdp-breadcrumb" style="font-size:0.83rem;color:#565959;margin-bottom:10px;"></div>
+      <div id="pdp-breadcrumb" style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;"></div>
       <section class="pdp-grid" id="pdp-root">
-        <div style="grid-column:1/-1;padding:24px;">Loading product details…</div>
+        <div style="grid-column:1/-1;padding:24px;">Loading garment details…</div>
       </section>
 
-      <section class="vk-section" style="margin-top:16px;" id="reviews-section">
+      <section class="vk-card-panel" style="margin-top:20px;" id="reviews-section">
         <div class="vk-section-head">
-          <h2>Customer Reviews</h2>
+          <div>
+            <h2>Customer Reviews</h2>
+            <p>Verified buyer fit &amp; fabric notes</p>
+          </div>
         </div>
         <div class="two-col-layout">
           <div id="review-list"></div>
-          <form id="review-form" style="border:1px solid #d5d9d9;padding:14px;border-radius:6px;background:#f9fafa;">
-            <h3 style="margin-top:0;font-size:1rem;">Write a Product Review</h3>
+          <form id="review-form" style="border:1px solid var(--border);padding:18px;border-radius:14px;background:var(--bg);">
+            <h3 style="margin-top:0;font-size:1rem;">Write a Review</h3>
             <div class="field" style="margin-bottom:10px;">
               <label for="rev-author">Your Name</label>
               <input id="rev-author" type="text" placeholder="e.g. Rohan Verma" required />
@@ -39,15 +42,18 @@
               <label for="rev-comment">Review</label>
               <textarea id="rev-comment" rows="3" placeholder="Share fit, fabric feel, and wash feedback…" required></textarea>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Review</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Publish Review</button>
           </form>
         </div>
       </section>
 
-      <section class="vk-section">
+      <section class="vk-section" style="margin-top:28px;">
         <div class="vk-section-head">
-          <h2>More Clothes You May Like</h2>
-          <a href="/shop">Browse all →</a>
+          <div>
+            <h2>Complete the Look</h2>
+            <p>Similar garments from the collection</p>
+          </div>
+          <a class="vk-text-link" href="/shop">Browse all</a>
         </div>
         <div class="product-grid" id="similar-grid"></div>
       </section>
@@ -114,7 +120,7 @@
         }
         for (const rev of reviews) {
           const card = makeEl('div');
-          card.style.borderBottom = '1px solid #e7e9ec';
+          card.style.borderBottom = '1px solid var(--border)';
           card.style.padding = '12px 0';
           const head = makeEl('div');
           head.style.display = 'flex';
@@ -122,17 +128,19 @@
           head.style.alignItems = 'center';
           const author = makeEl('strong', '', rev.author);
           const date = makeEl('small', '', rev.date || '');
-          date.style.color = '#565959';
+          date.style.color = 'var(--muted)';
           head.appendChild(author);
           head.appendChild(date);
 
-          const stars = makeEl('div', 'stars', `${starText(rev.rating)}  `);
+          const stars = makeEl('span', '', `${starText(rev.rating)} `);
+          stars.style.color = 'var(--terracotta)';
           const ver = makeEl('span', '', rev.verified ? 'Verified Purchase' : '');
           ver.style.fontSize = '0.76rem';
-          ver.style.color = '#c7511f';
+          ver.style.color = 'var(--emerald)';
           ver.style.fontWeight = '700';
 
           const starWrap = makeEl('div');
+          starWrap.style.margin = '4px 0';
           starWrap.appendChild(stars);
           starWrap.appendChild(ver);
 
@@ -145,7 +153,7 @@
 
       function renderProduct(product) {
         currentProduct = product;
-        document.title = `${product.title} — VastraKart.in`;
+        document.title = `${product.title} — VASTRAKART`;
         selectedSize = product.sizes?.[0] || 'M';
         selectedColor = product.colors?.[0]?.name || 'Standard';
 
@@ -155,11 +163,11 @@
           [product.category, `/shop?category=${encodeURIComponent(product.category)}`],
           [product.subcategory, `/shop?category=${encodeURIComponent(product.category)}`],
         ];
-        links.forEach(([label, href], idx) => {
+        links.forEach(([label, href]) => {
           const a = makeEl('a', '', label);
           a.href = href;
           breadcrumb.appendChild(a);
-          if (idx < links.length) breadcrumb.appendChild(document.createTextNode(' › '));
+          breadcrumb.appendChild(document.createTextNode(' / '));
         });
         breadcrumb.appendChild(makeEl('span', '', product.title));
 
@@ -174,49 +182,48 @@
         media.appendChild(img);
 
         const middle = makeEl('div');
-        const brandLink = makeEl('a', '', `Visit the ${product.brand} Store`);
+        const brandLink = makeEl('a', 'product-brand', product.brand);
         brandLink.href = `/shop?q=${encodeURIComponent(product.brand)}`;
         middle.appendChild(brandLink);
         middle.appendChild(makeEl('h1', 'pdp-title', product.title));
 
-        const ratingLine = makeEl('div', 'rating-row');
-        ratingLine.appendChild(makeEl('span', '', `${Number(product.rating).toFixed(1)} `));
-        ratingLine.appendChild(makeEl('span', 'stars', starText(product.rating)));
-        ratingLine.appendChild(makeEl('span', '', `${product.reviewCount} ratings`));
+        const ratingLine = makeEl('div');
+        ratingLine.style.display = 'flex';
+        ratingLine.style.alignItems = 'center';
+        ratingLine.style.gap = '8px';
+        ratingLine.style.fontSize = '0.86rem';
+        const rPill = makeEl('span', 'rating-pill', `${Number(product.rating).toFixed(1)} ★`);
+        ratingLine.appendChild(rPill);
+        ratingLine.appendChild(makeEl('span', '', `${product.reviewCount} verified ratings`));
         middle.appendChild(ratingLine);
 
         const priceBox = makeEl('div', 'pdp-price-box');
         const priceMain = makeEl('div', 'price-row');
-        if (pct > 0) {
-          const off = makeEl('span', 'price-off', `-${pct}%`);
-          off.style.fontSize = '1.35rem';
-          priceMain.appendChild(off);
-        }
         const now = makeEl('span', 'price-now', formatINR(product.price));
-        now.style.fontSize = '1.65rem';
+        now.style.fontSize = '1.75rem';
         priceMain.appendChild(now);
-        priceBox.appendChild(priceMain);
         if (product.mrp > product.price) {
-          priceBox.appendChild(makeEl('div', 'price-mrp', `M.R.P.: ${formatINR(product.mrp)}`));
+          priceMain.appendChild(makeEl('span', 'price-mrp', formatINR(product.mrp)));
+          priceMain.appendChild(makeEl('span', 'price-off', `${pct}% OFF`));
         }
-        const tax = makeEl('div', '', 'Inclusive of all taxes • 14-day Easy Exchange & Return');
+        priceBox.appendChild(priceMain);
+        const tax = makeEl('div', '', 'Inclusive of all taxes • 14-day hassle-free exchange');
         tax.style.fontSize = '0.8rem';
-        tax.style.color = '#565959';
+        tax.style.color = 'var(--muted)';
         tax.style.marginTop = '4px';
         priceBox.appendChild(tax);
         middle.appendChild(priceBox);
 
-        // Color selector
         if (product.colors?.length) {
-          const cHead = makeEl('div', '', `Color: `);
-          cHead.style.fontSize = '0.88rem';
-          cHead.style.marginBottom = '6px';
+          const cHead = makeEl('div', '', 'Color: ');
+          cHead.style.fontSize = '0.86rem';
+          cHead.style.marginBottom = '8px';
           const cVal = makeEl('strong', '', selectedColor);
           cHead.appendChild(cVal);
           middle.appendChild(cHead);
 
           const cPills = makeEl('div', 'size-pills');
-          cPills.style.marginBottom = '14px';
+          cPills.style.marginBottom = '16px';
           product.colors.forEach((c, idx) => {
             const btn = makeEl('button', `pill-btn ${idx === 0 ? 'active' : ''}`);
             btn.type = 'button';
@@ -238,19 +245,18 @@
           middle.appendChild(cPills);
         }
 
-        // Size selector + size chart trigger
         const sHead = makeEl('div');
         sHead.style.display = 'flex';
         sHead.style.justifyContent = 'space-between';
         sHead.style.alignItems = 'center';
-        sHead.style.marginBottom = '6px';
+        sHead.style.marginBottom = '8px';
         const sLabel = makeEl('span', '', 'Size: ');
-        sLabel.style.fontSize = '0.88rem';
+        sLabel.style.fontSize = '0.86rem';
         const sVal = makeEl('strong', '', selectedSize);
         sLabel.appendChild(sVal);
-        const guideBtn = makeEl('button', 'filter-link', 'Size Chart');
+        const guideBtn = makeEl('button', 'filter-link', 'Size Chart →');
         guideBtn.type = 'button';
-        guideBtn.style.color = '#007185';
+        guideBtn.style.color = 'var(--terracotta)';
         guideBtn.addEventListener('click', () => {
           document.getElementById('size-chart-modal').classList.add('open');
         });
@@ -259,7 +265,7 @@
         middle.appendChild(sHead);
 
         const sPills = makeEl('div', 'size-pills');
-        sPills.style.marginBottom = '16px';
+        sPills.style.marginBottom = '18px';
         (product.sizes || ['M']).forEach((sz, idx) => {
           const btn = makeEl('button', `pill-btn ${idx === 0 ? 'active' : ''}`, sz);
           btn.type = 'button';
@@ -273,9 +279,9 @@
         });
         middle.appendChild(sPills);
 
-        middle.appendChild(makeEl('h4', '', 'About this item'));
         const descP = makeEl('p', '', product.description);
-        descP.style.fontSize = '0.9rem';
+        descP.style.fontSize = '0.92rem';
+        descP.style.color = 'var(--ink-soft)';
         middle.appendChild(descP);
 
         const specs = makeEl('table', 'specs-table');
@@ -283,7 +289,7 @@
           ['Fabric', product.fabric],
           ['Fit Type', product.fit],
           ['Wash Care', product.care],
-          ['Department', `${product.category} › ${product.subcategory}`],
+          ['Department', `${product.category} / ${product.subcategory}`],
           ['Sold By', product.seller],
         ].forEach(([k, v]) => {
           const tr = document.createElement('tr');
@@ -293,7 +299,6 @@
         });
         middle.appendChild(specs);
 
-        // Buy box
         const buyBox = makeEl('aside', 'pdp-buy-box');
         buyBox.appendChild(makeEl('div', 'price-now', formatINR(product.price)));
         const delText = makeEl(
@@ -302,23 +307,26 @@
           `${product.price >= 999 ? 'FREE delivery' : '₹79 delivery'} by ${deliveryDateLabel(product.deliveryDays)} to ${pin.city} (${pin.pincode})`,
         );
         delText.style.fontSize = '0.84rem';
+        delText.style.color = 'var(--ink-soft)';
         buyBox.appendChild(delText);
 
         const stockLabel = makeEl(
           'div',
           '',
-          product.stock > 0 ? `In stock (${product.stock} available)` : 'Currently unavailable',
+          product.stock > 0 ? `In stock (${product.stock} pieces ready)` : 'Sold Out',
         );
         stockLabel.style.fontWeight = '700';
-        stockLabel.style.color = product.stock > 0 ? '#067d62' : '#cc0c39';
+        stockLabel.style.fontSize = '0.86rem';
+        stockLabel.style.color = product.stock > 0 ? 'var(--emerald)' : 'var(--terracotta)';
         buyBox.appendChild(stockLabel);
 
         const qtyWrap = makeEl('label');
-        qtyWrap.style.fontSize = '0.85rem';
+        qtyWrap.style.fontSize = '0.84rem';
         qtyWrap.textContent = 'Quantity: ';
         const qtySelect = document.createElement('select');
-        qtySelect.style.padding = '4px 8px';
-        qtySelect.style.borderRadius = '4px';
+        qtySelect.style.padding = '6px 10px';
+        qtySelect.style.borderRadius = '999px';
+        qtySelect.style.border = '1px solid var(--border-strong)';
         for (let i = 1; i <= Math.min(10, Math.max(1, product.stock)); i += 1) {
           const opt = document.createElement('option');
           opt.value = String(i);
@@ -344,36 +352,32 @@
         buyBtn.type = 'button';
         buyBtn.disabled = product.stock <= 0;
         buyBtn.addEventListener('click', () => {
-          addToCart({
-            productId: product.id,
-            size: selectedSize,
-            color: selectedColor,
-            quantity: Number.parseInt(qtySelect.value, 10) || 1,
-          });
+          addToCart(
+            {
+              productId: product.id,
+              size: selectedSize,
+              color: selectedColor,
+              quantity: Number.parseInt(qtySelect.value, 10) || 1,
+            },
+            false,
+          );
           window.location.href = '/checkout';
         });
 
         const wishBtn = makeEl(
           'button',
           'btn',
-          wished ? '♥ Saved in Wishlist' : '♡ Add to Wishlist',
+          wished ? '♥ Saved in Wishlist' : '♡ Save to Wishlist',
         );
         wishBtn.type = 'button';
         wishBtn.addEventListener('click', () => {
           const active = toggleWishlist(product.id);
-          wishBtn.textContent = active ? '♥ Saved in Wishlist' : '♡ Add to Wishlist';
+          wishBtn.textContent = active ? '♥ Saved in Wishlist' : '♡ Save to Wishlist';
         });
-
-        const trust = makeEl('div', '', `Ships from VastraKart Fulfillment • Sold by ${product.seller}`);
-        trust.style.fontSize = '0.78rem';
-        trust.style.color = '#565959';
-        trust.style.paddingTop = '6px';
-        trust.style.borderTop = '1px solid #e7e9ec';
 
         buyBox.appendChild(addBtn);
         buyBox.appendChild(buyBtn);
         buyBox.appendChild(wishBtn);
-        buyBox.appendChild(trust);
 
         root.replaceChildren(media, middle, buyBox);
         renderReviews(product);

@@ -3,27 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Your Account — VastraKart.in</title>
+    <title>Account — VASTRAKART</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
     <main class="vk-container">
-      <div class="quad-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-        <a class="quad-card" href="/orders">
-          <h3>Your Orders</h3>
-          <span style="color:#565959;font-size:0.88rem;">Track packages, view invoices &amp; delivery status</span>
+      <div class="seller-kpis" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <a class="kpi-box" href="/orders">
+          <span>Your Orders</span>
+          <strong>Track Packages →</strong>
         </a>
-        <a class="quad-card" href="/wishlist">
-          <h3>Saved Wishlist</h3>
-          <span style="color:#565959;font-size:0.88rem;">Move saved outfits directly to your bag</span>
+        <a class="kpi-box" href="/wishlist">
+          <span>Saved Wishlist</span>
+          <strong>View Bookmarks →</strong>
         </a>
-        <a class="quad-card" href="/sell">
-          <h3>Seller Studio</h3>
-          <span style="color:#565959;font-size:0.88rem;">Add new clothes, set prices &amp; manage stock</span>
+        <a class="kpi-box" href="/sell">
+          <span>Seller Studio</span>
+          <strong>Sell Clothes →</strong>
         </a>
       </div>
 
-      <section class="vk-section" style="max-width:740px;">
+      <section class="vk-card-panel" style="max-width:740px;">
         <h2 style="margin-top:0;">Default Delivery Address</h2>
         <form id="profile-form" class="form-grid">
           <div class="field">
@@ -84,7 +84,7 @@
         saveProfile(next);
         setPinInfo(next.pincode, next.city);
         const pinLabel = document.getElementById('vk-pin-label');
-        if (pinLabel) pinLabel.textContent = `${next.city} ${next.pincode}`;
+        if (pinLabel) pinLabel.textContent = next.city;
         showToast('Delivery profile saved');
       });
     </script>

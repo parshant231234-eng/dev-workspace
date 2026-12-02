@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shop Clothing &amp; Apparel — VastraKart.in</title>
+    <title>Shop Collection — VASTRAKART</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
     <main class="vk-container">
       <div class="shop-layout">
         <aside class="filter-sidebar" aria-label="Catalog filters">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <strong style="font-size:0.98rem;">Filters</strong>
-            <button type="button" class="filter-link" id="clear-filters" style="color:#007185;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:0.96rem;">Filters</strong>
+            <button type="button" class="filter-link" id="clear-filters" style="color:var(--terracotta);">
               Reset all
             </button>
           </div>
@@ -57,7 +57,7 @@
           </div>
 
           <div class="filter-group">
-            <h4>Customer Review</h4>
+            <h4>Rating</h4>
             <div class="filter-list" id="rating-filters">
               <button type="button" class="filter-link" data-rating="">All Ratings</button>
               <button type="button" class="filter-link" data-rating="4.5">4.5★ &amp; above</button>
@@ -67,10 +67,10 @@
 
           <div class="filter-group">
             <h4>Availability &amp; Deals</h4>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;margin-bottom:6px;cursor:pointer;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;margin-bottom:8px;cursor:pointer;">
               <input type="checkbox" id="filter-instock" /> In Stock only
             </label>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;cursor:pointer;">
               <input type="checkbox" id="filter-deals" /> 35%+ Deals only
             </label>
           </div>
@@ -78,21 +78,21 @@
 
         <section>
           <div class="results-bar">
-            <div id="results-summary">Loading clothing catalog…</div>
-            <label style="display:flex;align-items:center;gap:6px;">
-              <span>Sort by:</span>
-              <select id="sort-select" style="padding:5px 8px;border:1px solid #d5d9d9;border-radius:4px;background:#f0f2f2;">
+            <div id="results-summary" style="font-weight:600;">Loading catalog…</div>
+            <label style="display:flex;align-items:center;gap:8px;">
+              <span style="color:var(--muted);">Sort</span>
+              <select id="sort-select" style="padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);">
                 <option value="featured">Featured</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Avg. Customer Review</option>
+                <option value="rating">Top Rated</option>
                 <option value="discount">Biggest Discount</option>
-                <option value="newest">Newest Arrivals</option>
+                <option value="newest">Newest Drops</option>
               </select>
             </label>
           </div>
 
-          <div class="product-grid" id="shop-grid"></div>
+          <div class="product-grid" id="shop-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
         </section>
       </div>
     </main>
@@ -113,7 +113,7 @@
         sort: params.get('sort') || 'featured',
       };
 
-      initMarketplaceShell(filters.category);
+      initMarketplaceShell(filters.category === 'all' ? '' : filters.category);
 
       const shopGrid = document.getElementById('shop-grid');
       const summary = document.getElementById('results-summary');
@@ -166,15 +166,15 @@
         if (filters.size) descParts.push(`Size ${filters.size}`);
         if (filters.dealsOnly) descParts.push('Deals');
         const label = descParts.length ? ` in ${descParts.join(' • ')}` : '';
-        summary.textContent = `Showing ${items.length} result${items.length === 1 ? '' : 's'}${label}`;
+        summary.textContent = `Showing ${items.length} style${items.length === 1 ? '' : 's'}${label}`;
 
         shopGrid.replaceChildren();
         if (items.length === 0) {
-          const empty = makeEl('div', 'vk-section');
+          const empty = makeEl('div', 'vk-card-panel');
           empty.style.gridColumn = '1 / -1';
-          empty.appendChild(makeEl('h3', '', 'No clothes match your current filters'));
-          empty.appendChild(makeEl('p', '', 'Try clearing filters or search another clothing style.'));
-          const resetBtn = makeEl('button', 'btn btn-primary', 'Reset Filters');
+          empty.appendChild(makeEl('h3', '', 'No styles match your current filters'));
+          empty.appendChild(makeEl('p', '', 'Try resetting filters or searching another garment category.'));
+          const resetBtn = makeEl('button', 'btn btn-primary btn-sm', 'Reset Filters');
           resetBtn.addEventListener('click', resetFilters);
           empty.appendChild(resetBtn);
           shopGrid.appendChild(empty);
@@ -199,7 +199,8 @@
         sortSelect.value = 'featured';
         inStockEl.checked = false;
         dealsEl.checked = false;
-        document.getElementById('vk-search-input').value = '';
+        const searchEl = document.getElementById('vk-search-input');
+        if (searchEl) searchEl.value = '';
         fetchAndRender();
       }
 

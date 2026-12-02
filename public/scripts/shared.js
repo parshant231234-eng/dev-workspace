@@ -67,7 +67,7 @@ export function saveCart(items) {
   updateHeaderBadges();
 }
 
-export function addToCart(item) {
+export function addToCart(item, openDrawer = true) {
   const cart = getCart();
   const existing = cart.find(
     (entry) =>
@@ -86,7 +86,11 @@ export function addToCart(item) {
     });
   }
   saveCart(cart);
-  showToast('Added to Shopping Bag', '/cart', 'View Bag');
+  if (openDrawer) {
+    openBagDrawer();
+  } else {
+    showToast('Added to Bag', '/cart', 'View Bag');
+  }
 }
 
 export function getWishlist() {
@@ -105,7 +109,7 @@ export function toggleWishlist(productId) {
   if (idx === -1) {
     list.push(productId);
     active = true;
-    showToast('Saved to Wishlist', '/wishlist', 'View Wishlist');
+    showToast('Saved to Wishlist', '/wishlist', 'View Saved');
   } else {
     list.splice(idx, 1);
     active = false;
@@ -159,13 +163,13 @@ export function showToast(message, linkHref = '', linkText = '') {
   if (linkHref && linkText) {
     const a = makeEl('a', '', linkText);
     a.href = linkHref;
-    a.style.color = '#febd69';
+    a.style.color = '#f5d0a9';
     a.style.fontWeight = '700';
     toast.appendChild(a);
   }
   toast.classList.add('open');
   clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.remove('open'), 3200);
+  toast._timer = setTimeout(() => toast.classList.remove('open'), 3000);
 }
 
 export function updateHeaderBadges() {
@@ -177,21 +181,190 @@ export function updateHeaderBadges() {
   if (wishEl) wishEl.textContent = String(wishCount);
 }
 
+export async function renderBagDrawer() {
+  const body = document.getElementById('vk-drawer-body');
+  const foot = document.getElementById('vk-drawer-foot');
+  if (!body || !foot) return;
+
+  const cart = getCart();
+  const res = await fetch('/api/cart/quote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: cart }),
+  });
+  const quote = await res.json();
+  const items = quote.lineItems || [];
+
+  body.replaceChildren();
+  foot.replaceChildren();
+
+  if (items.length === 0) {
+    const empty = makeEl('div');
+    empty.style.padding = '32px 0';
+    empty.style.textAlign = 'center';
+    empty.appendChild(makeEl('p', '', 'Your bag is currently empty.'));
+    const browse = makeEl('a', 'btn btn-primary btn-sm', 'Explore New Drops');
+    browse.href = '/shop';
+    empty.appendChild(browse);
+    body.appendChild(empty);
+    return;
+  }
+
+  const shipNote = makeEl('div');
+  shipNote.style.padding = '9px 12px';
+  shipNote.style.borderRadius = '8px';
+  shipNote.style.background = '#eef7f2';
+  shipNote.style.color = '#157a55';
+  shipNote.style.fontSize = '0.8rem';
+  shipNote.style.fontWeight = '600';
+  shipNote.style.marginBottom = '12px';
+  shipNote.textContent =
+    quote.shippingFee === 0
+      ? '✓ Free express shipping unlocked'
+      : `Add ${formatINR(999 - quote.subtotal)} more for Free shipping`;
+  body.appendChild(shipNote);
+
+  items.forEach((line, idx) => {
+    const row = makeEl('div');
+    row.style.display = 'grid';
+    row.style.gridTemplateColumns = '68px minmax(0, 1fr)';
+    row.style.gap = '12px';
+    row.style.padding = '12px 0';
+    row.style.borderBottom = '1px solid #e6e3dc';
+
+    const img = document.createElement('img');
+    img.src = line.image;
+    img.alt = line.title;
+    img.style.width = '68px';
+    img.style.height = '88px';
+    img.style.objectFit = 'cover';
+    img.style.borderRadius = '8px';
+    img.style.background = '#f4f3ef';
+
+    const info = makeEl('div');
+    const title = makeEl('a', '', line.title);
+    title.href = `/product?id=${encodeURIComponent(line.productId)}`;
+    title.style.fontWeight = '600';
+    title.style.fontSize = '0.86rem';
+    title.style.display = 'block';
+    info.appendChild(title);
+
+    const meta = makeEl('div', '', `${line.size} • ${line.color}`);
+    meta.style.fontSize = '0.78rem';
+    meta.style.color = '#76746e';
+    meta.style.margin = '2px 0 8px';
+    info.appendChild(meta);
+
+    const bottom = makeEl('div');
+    bottom.style.display = 'flex';
+    bottom.style.justifyContent = 'space-between';
+    bottom.style.alignItems = 'center';
+
+    const qtyControls = makeEl('div');
+    qtyControls.style.display = 'inline-flex';
+    qtyControls.style.alignItems = 'center';
+    qtyControls.style.border = '1px solid #e6e3dc';
+    qtyControls.style.borderRadius = '999px';
+
+    const decBtn = makeEl('button', '', '−');
+    decBtn.type = 'button';
+    decBtn.style.border = 'none';
+    decBtn.style.background = 'transparent';
+    decBtn.style.padding = '2px 9px';
+    decBtn.style.cursor = 'pointer';
+    decBtn.addEventListener('click', () => {
+      const next = getCart();
+      if (next[idx].quantity > 1) {
+        next[idx].quantity -= 1;
+      } else {
+        next.splice(idx, 1);
+      }
+      saveCart(next);
+      renderBagDrawer();
+    });
+
+    const qtyVal = makeEl('span', '', String(line.quantity));
+    qtyVal.style.fontSize = '0.8rem';
+    qtyVal.style.fontWeight = '700';
+
+    const incBtn = makeEl('button', '', '+');
+    incBtn.type = 'button';
+    incBtn.style.border = 'none';
+    incBtn.style.background = 'transparent';
+    incBtn.style.padding = '2px 9px';
+    incBtn.style.cursor = 'pointer';
+    incBtn.addEventListener('click', () => {
+      const next = getCart();
+      next[idx].quantity = Math.min(20, next[idx].quantity + 1);
+      saveCart(next);
+      renderBagDrawer();
+    });
+
+    qtyControls.appendChild(decBtn);
+    qtyControls.appendChild(qtyVal);
+    qtyControls.appendChild(incBtn);
+
+    bottom.appendChild(qtyControls);
+    bottom.appendChild(makeEl('strong', '', formatINR(line.lineTotal)));
+    info.appendChild(bottom);
+
+    row.appendChild(img);
+    row.appendChild(info);
+    body.appendChild(row);
+  });
+
+  const subRow = makeEl('div', 'summary-line');
+  subRow.appendChild(makeEl('span', '', 'Subtotal'));
+  subRow.appendChild(makeEl('strong', '', formatINR(quote.subtotal)));
+  foot.appendChild(subRow);
+
+  const btnRow = makeEl('div');
+  btnRow.style.display = 'grid';
+  btnRow.style.gridTemplateColumns = '1fr 1fr';
+  btnRow.style.gap = '8px';
+  btnRow.style.marginTop = '10px';
+
+  const bagBtn = makeEl('a', 'btn btn-sm', 'View Bag');
+  bagBtn.href = '/cart';
+  const checkBtn = makeEl('a', 'btn btn-primary btn-sm', 'Checkout →');
+  checkBtn.href = '/checkout';
+
+  btnRow.appendChild(bagBtn);
+  btnRow.appendChild(checkBtn);
+  foot.appendChild(btnRow);
+}
+
+export function openBagDrawer() {
+  const backdrop = document.getElementById('vk-drawer-backdrop');
+  const drawer = document.getElementById('vk-bag-drawer');
+  if (!backdrop || !drawer) return;
+  backdrop.classList.add('open');
+  drawer.classList.add('open');
+  renderBagDrawer();
+}
+
+export function closeBagDrawer() {
+  document.getElementById('vk-drawer-backdrop')?.classList.remove('open');
+  document.getElementById('vk-bag-drawer')?.classList.remove('open');
+}
+
 export function renderProductCard(product) {
   const card = makeEl('article', 'product-card');
   const pct = discountPercent(product.mrp, product.price);
   const wished = getWishlist().includes(product.id);
 
-  const media = makeEl('a', 'product-media');
-  media.href = `/product?id=${encodeURIComponent(product.id)}`;
+  const media = makeEl('div', 'product-media');
+  const link = document.createElement('a');
+  link.href = `/product?id=${encodeURIComponent(product.id)}`;
   const img = document.createElement('img');
   img.src = product.image;
   img.alt = product.title;
   img.loading = 'lazy';
-  media.appendChild(img);
+  link.appendChild(img);
+  media.appendChild(link);
 
-  if (pct >= 35) {
-    media.appendChild(makeEl('span', 'deal-tag', `${pct}% OFF`));
+  if (pct >= 30) {
+    media.appendChild(makeEl('span', 'deal-tag', `-${pct}%`));
   }
 
   const wishBtn = makeEl('button', `wish-btn ${wished ? 'active' : ''}`);
@@ -207,57 +380,69 @@ export function renderProductCard(product) {
   });
   media.appendChild(wishBtn);
 
-  const info = makeEl('div');
-  info.appendChild(makeEl('div', 'product-brand', product.brand));
+  // Quick size selector bar on hover
+  if (product.stock > 0 && product.sizes?.length) {
+    const quickBar = makeEl('div', 'quick-size-bar');
+    quickBar.appendChild(makeEl('div', 'quick-size-label', 'Quick Add Size'));
+    const pills = makeEl('div', 'quick-size-pills');
+    for (const sz of product.sizes.slice(0, 5)) {
+      const szBtn = makeEl('button', 'quick-size-btn', sz);
+      szBtn.type = 'button';
+      szBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        addToCart({
+          productId: product.id,
+          size: sz,
+          color: product.colors?.[0]?.name || 'Default',
+          quantity: 1,
+        });
+      });
+      pills.appendChild(szBtn);
+    }
+    quickBar.appendChild(pills);
+    media.appendChild(quickBar);
+  }
+
+  const body = makeEl('div', 'product-body');
+  const topInfo = makeEl('div');
+
+  const topMeta = makeEl('div', 'product-top-meta');
+  topMeta.appendChild(makeEl('span', 'product-brand', product.brand));
+  const ratingPill = makeEl('span', 'rating-pill');
+  ratingPill.appendChild(makeEl('span', '', Number(product.rating || 4.5).toFixed(1)));
+  ratingPill.appendChild(makeEl('span', 'star', '★'));
+  topMeta.appendChild(ratingPill);
+  topInfo.appendChild(topMeta);
 
   const titleLink = makeEl('a', 'product-title', product.title);
   titleLink.href = `/product?id=${encodeURIComponent(product.id)}`;
-  info.appendChild(titleLink);
-
-  const ratingRow = makeEl('div', 'rating-row');
-  ratingRow.appendChild(makeEl('span', 'stars', starText(product.rating)));
-  ratingRow.appendChild(
-    makeEl('span', '', `${Number(product.rating || 4.5).toFixed(1)} (${product.reviewCount || 0})`),
-  );
-  info.appendChild(ratingRow);
+  topInfo.appendChild(titleLink);
 
   const priceRow = makeEl('div', 'price-row');
+  priceRow.style.marginTop = '8px';
   priceRow.appendChild(makeEl('span', 'price-now', formatINR(product.price)));
   if (product.mrp > product.price) {
     priceRow.appendChild(makeEl('span', 'price-mrp', formatINR(product.mrp)));
-    priceRow.appendChild(makeEl('span', 'price-off', `(${pct}% off)`));
+    priceRow.appendChild(makeEl('span', 'price-off', `${pct}% OFF`));
   }
-  info.appendChild(priceRow);
+  topInfo.appendChild(priceRow);
 
-  if (product.colors?.length) {
-    const swatches = makeEl('div', 'swatch-row');
-    for (const c of product.colors.slice(0, 4)) {
-      const dot = makeEl('span', 'swatch-dot');
-      dot.style.background = c.hex;
-      dot.title = c.name;
-      swatches.appendChild(dot);
-    }
-    info.appendChild(swatches);
+  const foot = makeEl('div', 'card-foot');
+  const swatches = makeEl('div', 'swatch-row');
+  for (const c of (product.colors || []).slice(0, 4)) {
+    const dot = makeEl('span', 'swatch-dot');
+    dot.style.background = c.hex;
+    dot.title = c.name;
+    swatches.appendChild(dot);
   }
+  foot.appendChild(swatches);
 
-  const delivery = makeEl('div', 'delivery-note');
-  if (product.stock <= 0) {
-    const s = makeEl('strong', '', 'Out of Stock');
-    s.style.color = '#cc0c39';
-    delivery.appendChild(s);
-  } else {
-    delivery.appendChild(
-      makeEl(
-        'span',
-        '',
-        `${product.price >= 999 ? 'FREE delivery' : 'Delivery'} by ${deliveryDateLabel(product.deliveryDays)}`,
-      ),
-    );
-  }
-  info.appendChild(delivery);
-
-  const ctaRow = makeEl('div', 'card-cta-row');
-  const addBtn = makeEl('button', 'btn btn-primary btn-sm', product.stock > 0 ? 'Add to Bag' : 'Out of Stock');
+  const addBtn = makeEl(
+    'button',
+    'mobile-add-btn',
+    product.stock > 0 ? '+ Bag' : 'Sold Out',
+  );
   addBtn.type = 'button';
   addBtn.disabled = product.stock <= 0;
   addBtn.addEventListener('click', () => {
@@ -268,11 +453,13 @@ export function renderProductCard(product) {
       quantity: 1,
     });
   });
-  ctaRow.appendChild(addBtn);
+  foot.appendChild(addBtn);
+
+  body.appendChild(topInfo);
+  body.appendChild(foot);
 
   card.appendChild(media);
-  card.appendChild(info);
-  card.appendChild(ctaRow);
+  card.appendChild(body);
   return card;
 }
 
@@ -280,106 +467,100 @@ export function initMarketplaceShell(activeCategory = '') {
   const pin = getPinInfo();
   const params = new URLSearchParams(window.location.search);
   const qVal = params.get('q') || '';
-  const catVal = params.get('category') || activeCategory || 'all';
+  const pathname = window.location.pathname;
+
+  const announce = makeEl(
+    'div',
+    'vk-announce',
+    'Free Express Shipping Above ₹999 • Use Code VASTRA10 for 10% Off • 14-Day Easy Returns',
+  );
 
   const header = document.createElement('header');
   header.className = 'vk-header';
   header.innerHTML = `
     <div class="vk-topbar">
-      <a class="vk-logo" href="/">VastraKart<span class="vk-logo-in">.in</span></a>
-
-      <button type="button" class="vk-deliver-btn" id="vk-pin-btn">
-        <span aria-hidden="true">⌖</span>
-        <span>
-          <span class="vk-deliver-top">Deliver to</span>
-          <span class="vk-deliver-main" id="vk-pin-label">${pin.city} ${pin.pincode}</span>
-        </span>
-      </button>
-
-      <div class="vk-search-wrap">
-        <form class="vk-search-form" id="vk-search-form" action="/shop" method="GET">
-          <select class="vk-search-cat" name="category" id="vk-search-cat" aria-label="Search category">
-            <option value="all">All Clothes</option>
-            <option value="Men">Men</option>
-            <option value="Women">Women</option>
-            <option value="Kids">Kids</option>
-            <option value="Ethnic">Ethnic &amp; Festive</option>
-            <option value="Activewear">Activewear</option>
-            <option value="Footwear">Footwear</option>
-            <option value="Accessories">Accessories</option>
-          </select>
-          <input
-            class="vk-search-input"
-            type="search"
-            name="q"
-            id="vk-search-input"
-            placeholder="Search shirts, kurtas, denim, hoodies, dresses…"
-            autocomplete="off"
-          />
-          <button class="vk-search-btn" type="submit" aria-label="Search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
-        </form>
-        <div class="vk-search-suggest" id="vk-search-suggest"></div>
+      <div class="vk-brand-wrap">
+        <a class="vk-logo" href="/">
+          <span class="vk-logo-mark">V</span>
+          <span>VASTRAKART</span>
+        </a>
+        <nav class="vk-nav-links" aria-label="Primary departments">
+          <a href="/shop" class="${pathname === '/shop' && !activeCategory ? 'active' : ''}">All Drops</a>
+          <a href="/shop?category=Men" class="${activeCategory === 'Men' ? 'active' : ''}">Men</a>
+          <a href="/shop?category=Women" class="${activeCategory === 'Women' ? 'active' : ''}">Women</a>
+          <a href="/shop?category=Ethnic" class="${activeCategory === 'Ethnic' ? 'active' : ''}">Ethnic</a>
+          <a href="/shop?category=Kids" class="${activeCategory === 'Kids' ? 'active' : ''}">Kids</a>
+          <a href="/shop?category=Activewear" class="${activeCategory === 'Activewear' ? 'active' : ''}">Active</a>
+          <a href="/shop?category=Footwear" class="${activeCategory === 'Footwear' ? 'active' : ''}">Footwear</a>
+          <a href="/sell" class="sell-cta ${pathname === '/sell' ? 'active' : ''}">+ Sell Studio</a>
+        </nav>
       </div>
 
-      <div class="vk-nav-actions">
-        <a class="vk-nav-link" href="/account">
-          <span class="vk-nav-small">Hello, Shopper</span>
-          <span class="vk-nav-bold">Account</span>
-        </a>
-        <a class="vk-nav-link" href="/orders">
-          <span class="vk-nav-small">Returns</span>
-          <span class="vk-nav-bold">&amp; Orders</span>
-        </a>
-        <a class="vk-nav-link" href="/wishlist">
-          <span class="vk-nav-small">Saved (<span id="vk-wish-count">0</span>)</span>
-          <span class="vk-nav-bold">Wishlist</span>
-        </a>
-        <a class="vk-nav-link vk-cart-link" href="/cart">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 6h15l-1.5 9h-12z"></path>
-            <circle cx="9" cy="20" r="1.5"></circle>
-            <circle cx="18" cy="20" r="1.5"></circle>
-            <path d="M6 6L5 3H2"></path>
-          </svg>
-          <span class="vk-cart-badge" id="vk-cart-count">0</span>
-          <span class="vk-nav-bold">Bag</span>
-        </a>
+      <div class="vk-header-right">
+        <div class="vk-search-wrap">
+          <form class="vk-search-form" id="vk-search-form" action="/shop" method="GET">
+            <input
+              class="vk-search-input"
+              type="search"
+              name="q"
+              id="vk-search-input"
+              placeholder="Search linen, kurtas, denim, sneakers…"
+              autocomplete="off"
+            />
+            <button class="vk-search-btn" type="submit" aria-label="Search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </form>
+          <div class="vk-search-suggest" id="vk-search-suggest"></div>
+        </div>
+
+        <div class="vk-icon-actions">
+          <button type="button" class="vk-pill-btn" id="vk-pin-btn" title="Delivery PIN">
+            <span>⌖</span>
+            <span id="vk-pin-label">${pin.city}</span>
+          </button>
+          <a class="vk-pill-btn" href="/orders" title="Orders">Orders</a>
+          <a class="vk-pill-btn" href="/wishlist" title="Wishlist">
+            ♡ <span class="vk-count-dot" id="vk-wish-count">0</span>
+          </a>
+          <button type="button" class="vk-pill-btn dark" id="vk-bag-open-btn">
+            Bag <span class="vk-count-dot" id="vk-cart-count">0</span>
+          </button>
+        </div>
       </div>
     </div>
-
-    <nav class="vk-subnav" aria-label="Clothing categories">
-      <div class="vk-subnav-inner">
-        <a href="/shop">All Clothing</a>
-        <a href="/shop?category=Men">Men</a>
-        <a href="/shop?category=Women">Women</a>
-        <a href="/shop?category=Kids">Kids</a>
-        <a href="/shop?category=Ethnic">Ethnic &amp; Festive</a>
-        <a href="/shop?category=Activewear">Activewear</a>
-        <a href="/shop?category=Footwear">Footwear</a>
-        <a href="/shop?category=Accessories">Bags &amp; Accessories</a>
-        <a href="/shop?deals=1">Today's Deals</a>
-        <a href="/sell" class="seller-pill">+ Sell Clothes (Seller Hub)</a>
-      </div>
-    </nav>
   `;
 
   document.body.prepend(header);
+  document.body.prepend(announce);
 
+  // Slide-over Bag Drawer
+  const backdrop = makeEl('div', 'drawer-backdrop');
+  backdrop.id = 'vk-drawer-backdrop';
+  const drawer = makeEl('aside', 'bag-drawer');
+  drawer.id = 'vk-bag-drawer';
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <strong style="font-size:1.05rem;">Your Shopping Bag</strong>
+      <button type="button" class="btn btn-sm" id="vk-drawer-close">✕</button>
+    </div>
+    <div class="drawer-body" id="vk-drawer-body"></div>
+    <div class="drawer-foot" id="vk-drawer-foot"></div>
+  `;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+
+  document.getElementById('vk-bag-open-btn').addEventListener('click', openBagDrawer);
+  document.getElementById('vk-drawer-close').addEventListener('click', closeBagDrawer);
+  backdrop.addEventListener('click', closeBagDrawer);
+
+  // Live search suggestions
   const searchInput = document.getElementById('vk-search-input');
-  const searchCat = document.getElementById('vk-search-cat');
   const suggestBox = document.getElementById('vk-search-suggest');
   searchInput.value = qVal;
-  if ([...searchCat.options].some((o) => o.value.toLowerCase() === catVal.toLowerCase())) {
-    const matched = [...searchCat.options].find(
-      (o) => o.value.toLowerCase() === catVal.toLowerCase(),
-    );
-    if (matched) searchCat.value = matched.value;
-  }
 
   let suggestTimer = null;
   searchInput.addEventListener('input', () => {
@@ -391,9 +572,7 @@ export function initMarketplaceShell(activeCategory = '') {
     }
     suggestTimer = setTimeout(async () => {
       try {
-        const res = await fetch(
-          `/api/products?q=${encodeURIComponent(term)}&category=${encodeURIComponent(searchCat.value)}`,
-        );
+        const res = await fetch(`/api/products?q=${encodeURIComponent(term)}`);
         const data = await res.json();
         suggestBox.replaceChildren();
         const matches = (data.items || []).slice(0, 5);
@@ -410,7 +589,7 @@ export function initMarketplaceShell(activeCategory = '') {
           const textWrap = makeEl('div');
           textWrap.appendChild(makeEl('div', '', item.title));
           const sub = makeEl('small', '', `${item.brand} • ${formatINR(item.price)}`);
-          sub.style.color = '#565959';
+          sub.style.color = '#76746e';
           textWrap.appendChild(sub);
           row.appendChild(img);
           row.appendChild(textWrap);
@@ -433,16 +612,16 @@ export function initMarketplaceShell(activeCategory = '') {
   pinModal.innerHTML = `
     <div class="modal-card">
       <div class="modal-head">
-        <span>Choose your delivery location</span>
+        <span>Delivery PIN Code</span>
         <button type="button" class="btn btn-sm" id="vk-pin-close">✕</button>
       </div>
       <div class="modal-body">
-        <p style="margin-top:0;font-size:0.86rem;color:#565959;">
-          Delivery speeds and courier availability depend on your Indian PIN code.
+        <p style="margin-top:0;font-size:0.86rem;color:#76746e;">
+          Enter your Indian PIN code to check express courier arrival dates.
         </p>
         <form id="vk-pin-form" style="display:flex;gap:8px;margin-bottom:12px;">
-          <input id="vk-pin-input" type="text" maxlength="6" placeholder="Enter 6-digit PIN (e.g. 110001)" style="flex:1;padding:8px 10px;border:1px solid #a6a6a6;border-radius:4px;" />
-          <button type="submit" class="btn btn-primary">Apply</button>
+          <input id="vk-pin-input" type="text" maxlength="6" placeholder="e.g. 110001" style="flex:1;padding:9px 12px;border:1px solid #cfcbc2;border-radius:10px;" />
+          <button type="submit" class="btn btn-primary btn-sm">Apply</button>
         </form>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <button type="button" class="pill-btn" data-pin="400001" data-city="Mumbai">Mumbai 400001</button>
@@ -473,60 +652,60 @@ export function initMarketplaceShell(activeCategory = '') {
       return;
     }
     const updated = setPinInfo(val);
-    document.getElementById('vk-pin-label').textContent = `${updated.city} ${updated.pincode}`;
+    document.getElementById('vk-pin-label').textContent = updated.city;
     pinModal.classList.remove('open');
     showToast(`Delivery set to ${updated.city} (${updated.pincode})`);
   });
   pinModal.querySelectorAll('[data-pin]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const updated = setPinInfo(btn.dataset.pin, btn.dataset.city);
-      document.getElementById('vk-pin-label').textContent = `${updated.city} ${updated.pincode}`;
+      document.getElementById('vk-pin-label').textContent = updated.city;
       pinModal.classList.remove('open');
       showToast(`Delivery set to ${updated.city} (${updated.pincode})`);
     });
   });
 
-  // Footer
+  // Modern Minimal Footer
   const footer = makeEl('footer', 'vk-footer');
   footer.innerHTML = `
-    <div class="vk-footer-top" id="vk-back-top">Back to top</div>
     <div class="vk-footer-grid">
       <div>
-        <h4>Shop Apparel</h4>
-        <a href="/shop?category=Men">Men's Shirts, Jeans &amp; Hoodies</a>
-        <a href="/shop?category=Women">Women's Dresses, Blazers &amp; Denim</a>
-        <a href="/shop?category=Ethnic">Ethnic Kurtas &amp; Festive Sets</a>
-        <a href="/shop?category=Kids">Kids' Everyday Clothing</a>
+        <div class="vk-logo" style="color:#fff;margin-bottom:10px;">
+          <span class="vk-logo-mark" style="background:#fff;color:#111;">V</span>
+          <span>VASTRAKART</span>
+        </div>
+        <p style="font-size:0.86rem;color:#9e9b93;max-width:300px;margin:0;">
+          Modern Indian fashion marketplace for everyday linen, handloom ethnic wear, streetwear,
+          and independent clothing brands.
+        </p>
       </div>
       <div>
-        <h4>Sports &amp; Lifestyle</h4>
-        <a href="/shop?category=Activewear">Activewear &amp; Running Gear</a>
-        <a href="/shop?category=Footwear">Everyday Sneakers</a>
-        <a href="/shop?category=Accessories">Canvas Totes &amp; Bags</a>
-        <a href="/shop?deals=1">Today's Wardrobe Deals</a>
+        <h4>Collections</h4>
+        <a href="/shop?category=Men">Men's Essentials</a>
+        <a href="/shop?category=Women">Women's Studio</a>
+        <a href="/shop?category=Ethnic">Ethnic &amp; Festive</a>
+        <a href="/shop?category=Kids">Kids &amp; Activewear</a>
       </div>
       <div>
-        <h4>Sell with VastraKart</h4>
-        <a href="/sell">Seller Studio — List New Clothes</a>
-        <a href="/sell#inventory">Manage Inventory &amp; Pricing</a>
-        <a href="/orders">Order Fulfillment &amp; Tracking</a>
+        <h4>Sell Clothes</h4>
+        <a href="/sell">Open Seller Studio</a>
+        <a href="/sell#inventory">Manage Listings &amp; Stock</a>
+        <a href="/shop?deals=1">Featured Deals</a>
       </div>
       <div>
-        <h4>Buyer Protection</h4>
-        <a href="/orders">Track Your Order</a>
+        <h4>Customer Care</h4>
+        <a href="/orders">Track Orders</a>
         <a href="/wishlist">Saved Wishlist</a>
-        <a href="/account">Account &amp; Saved Addresses</a>
-        <a href="/cart">Free Shipping above ₹999 • 14-Day Returns</a>
+        <a href="/account">Account &amp; Addresses</a>
+        <a href="/cart">Shopping Bag</a>
       </div>
     </div>
     <div class="vk-footer-bottom">
-      VastraKart.in — Apparel &amp; Lifestyle Marketplace • UPI, Cards &amp; Cash on Delivery Accepted • GST Inclusive Pricing
+      <span>© 2026 VastraKart Studio India</span>
+      <span>UPI • Cards • Cash on Delivery • 14-Day Easy Returns</span>
     </div>
   `;
   document.body.appendChild(footer);
-  document.getElementById('vk-back-top').addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 
   updateHeaderBadges();
 }

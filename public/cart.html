@@ -3,35 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shopping Bag — VastraKart.in</title>
+    <title>Shopping Bag — VASTRAKART</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
     <main class="vk-container">
       <div class="two-col-layout">
-        <section class="vk-section">
+        <section class="vk-card-panel">
           <div class="vk-section-head">
-            <h2>Shopping Bag</h2>
-            <a href="/shop">Continue shopping →</a>
+            <div>
+              <h2>Shopping Bag</h2>
+              <p>Review sizes, colors, and quantities before checkout</p>
+            </div>
+            <a class="vk-text-link" href="/shop">Continue shopping</a>
           </div>
-          <div id="free-ship-banner" style="padding:10px 12px;border-radius:4px;background:#f0f8f6;color:#067d62;font-size:0.86rem;font-weight:600;margin-bottom:12px;"></div>
+          <div id="free-ship-banner" style="padding:10px 14px;border-radius:10px;background:#eef7f2;color:var(--emerald);font-size:0.85rem;font-weight:600;margin-bottom:14px;"></div>
           <div id="cart-items-root"></div>
         </section>
 
-        <aside class="vk-section" id="cart-summary-card">
+        <aside class="vk-card-panel" id="cart-summary-card">
           <h3 style="margin-top:0;">Order Summary</h3>
-          <form id="promo-form" style="display:flex;gap:6px;margin-bottom:12px;">
+          <form id="promo-form" style="display:flex;gap:8px;margin-bottom:14px;">
             <input
               id="promo-input"
               type="text"
-              placeholder="Promo (VASTRA10 / FIRST200)"
-              style="flex:1;padding:7px 9px;border:1px solid #a6a6a6;border-radius:4px;font-size:0.84rem;"
+              placeholder="Code: VASTRA10 or FIRST200"
+              style="flex:1;padding:8px 12px;border:1px solid var(--border-strong);border-radius:999px;font-size:0.84rem;"
             />
             <button type="submit" class="btn btn-sm">Apply</button>
           </form>
           <div id="summary-lines"></div>
           <a id="checkout-btn" href="/checkout" class="btn btn-primary" style="width:100%;margin-top:14px;">
-            Proceed to Checkout
+            Proceed to Checkout →
           </a>
         </aside>
       </div>
@@ -72,10 +75,10 @@
         if (items.length === 0) {
           shipBanner.style.display = 'none';
           checkoutBtn.style.pointerEvents = 'none';
-          checkoutBtn.style.opacity = '0.5';
+          checkoutBtn.style.opacity = '0.45';
           const empty = makeEl('div');
           empty.appendChild(makeEl('p', '', 'Your VastraKart Shopping Bag is empty.'));
-          const shopBtn = makeEl('a', 'btn btn-primary', 'Browse Clothing');
+          const shopBtn = makeEl('a', 'btn btn-primary', 'Explore New Drops');
           shopBtn.href = '/shop';
           empty.appendChild(shopBtn);
           root.appendChild(empty);
@@ -86,11 +89,10 @@
         checkoutBtn.style.pointerEvents = 'auto';
         checkoutBtn.style.opacity = '1';
         shipBanner.style.display = 'block';
-        if (quote.shippingFee === 0) {
-          shipBanner.textContent = '✓ Your order qualifies for FREE Delivery.';
-        } else {
-          shipBanner.textContent = `Add ${formatINR(999 - quote.subtotal)} more for FREE Delivery.`;
-        }
+        shipBanner.textContent =
+          quote.shippingFee === 0
+            ? '✓ Free express shipping unlocked for your bag'
+            : `Add ${formatINR(999 - quote.subtotal)} more for Free express shipping`;
 
         items.forEach((line, idx) => {
           const row = makeEl('div', 'cart-item');
@@ -103,24 +105,25 @@
           const title = makeEl('a', '', line.title);
           title.href = `/product?id=${encodeURIComponent(line.productId)}`;
           title.style.fontWeight = '700';
-          title.style.color = '#0f1111';
+          title.style.display = 'block';
           body.appendChild(title);
 
           const meta = makeEl('div', '', `Size: ${line.size} • Color: ${line.color}`);
           meta.style.fontSize = '0.82rem';
-          meta.style.color = '#565959';
-          meta.style.margin = '4px 0 8px';
+          meta.style.color = 'var(--muted)';
+          meta.style.margin = '4px 0 10px';
           body.appendChild(meta);
 
           const actions = makeEl('div');
           actions.style.display = 'flex';
           actions.style.flexWrap = 'wrap';
           actions.style.alignItems = 'center';
-          actions.style.gap = '8px';
+          actions.style.gap = '10px';
 
           const qtySelect = document.createElement('select');
-          qtySelect.style.padding = '4px 8px';
-          qtySelect.style.borderRadius = '4px';
+          qtySelect.style.padding = '5px 10px';
+          qtySelect.style.borderRadius = '999px';
+          qtySelect.style.border = '1px solid var(--border-strong)';
           for (let q = 1; q <= 10; q += 1) {
             const opt = document.createElement('option');
             opt.value = String(q);
@@ -135,8 +138,8 @@
             renderCart();
           });
 
-          const delBtn = makeEl('button', 'filter-link', 'Delete');
-          delBtn.style.color = '#007185';
+          const delBtn = makeEl('button', 'filter-link', 'Remove');
+          delBtn.style.color = 'var(--terracotta)';
           delBtn.addEventListener('click', () => {
             const next = getCart();
             next.splice(idx, 1);
@@ -144,8 +147,7 @@
             renderCart();
           });
 
-          const saveBtn = makeEl('button', 'filter-link', 'Save for later');
-          saveBtn.style.color = '#007185';
+          const saveBtn = makeEl('button', 'filter-link', 'Move to Wishlist');
           saveBtn.addEventListener('click', () => {
             toggleWishlist(line.productId);
             const next = getCart();
@@ -178,7 +180,7 @@
         if (quote.promoDiscount > 0) {
           rows.push([`Promo (${quote.appliedPromo})`, `-${formatINR(quote.promoDiscount)}`]);
         }
-        rows.push(['Delivery', quote.shippingFee === 0 ? 'FREE' : formatINR(quote.shippingFee)]);
+        rows.push(['Shipping', quote.shippingFee === 0 ? 'FREE' : formatINR(quote.shippingFee)]);
 
         for (const [k, v] of rows) {
           const line = makeEl('div', 'summary-line');
@@ -187,7 +189,7 @@
           summaryLines.appendChild(line);
         }
         const total = makeEl('div', 'summary-line summary-total');
-        total.appendChild(makeEl('span', '', 'Order Total'));
+        total.appendChild(makeEl('span', '', 'Total'));
         total.appendChild(makeEl('span', '', formatINR(quote.total)));
         summaryLines.appendChild(total);
       }
@@ -196,7 +198,7 @@
         e.preventDefault();
         activePromo = document.getElementById('promo-input').value.trim().toUpperCase();
         sessionStorage.setItem('vastrakart_promo', activePromo);
-        showToast(activePromo ? `Checked promo ${activePromo}` : 'Promo cleared');
+        showToast(activePromo ? `Applied promo ${activePromo}` : 'Promo cleared');
         renderCart();
       });
 

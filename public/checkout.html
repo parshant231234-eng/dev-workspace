@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Checkout — VastraKart.in</title>
+    <title>Checkout — VASTRAKART</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
     <main class="vk-container">
       <div id="checkout-view" class="two-col-layout">
-        <form id="checkout-form" class="vk-section">
+        <form id="checkout-form" class="vk-card-panel">
           <h2 style="margin-top:0;">1. Delivery Address</h2>
-          <div class="form-grid" style="margin-bottom:20px;">
+          <div class="form-grid" style="margin-bottom:22px;">
             <div class="field">
               <label for="addr-name">Full Name</label>
               <input id="addr-name" type="text" required />
@@ -35,33 +35,33 @@
           </div>
 
           <h2>2. Payment Method</h2>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
-            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+            <label style="border:1px solid var(--border);padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;cursor:pointer;">
               <input type="radio" name="payment" value="UPI (GPay / PhonePe)" checked />
               <span><strong>UPI</strong> — Google Pay, PhonePe, Paytm, BHIM</span>
             </label>
-            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+            <label style="border:1px solid var(--border);padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;cursor:pointer;">
               <input type="radio" name="payment" value="Credit / Debit Card" />
               <span><strong>Card</strong> — Visa, Mastercard, RuPay</span>
             </label>
-            <label style="border:1px solid #d5d9d9;padding:10px 12px;border-radius:6px;display:flex;gap:8px;align-items:center;cursor:pointer;">
+            <label style="border:1px solid var(--border);padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;cursor:pointer;">
               <input type="radio" name="payment" value="Cash on Delivery" />
               <span><strong>Cash on Delivery (COD)</strong> — Pay at doorstep</span>
             </label>
           </div>
 
-          <button type="submit" class="btn btn-primary" id="place-order-btn" style="width:100%;padding:11px;">
-            Place Your Order
+          <button type="submit" class="btn btn-primary" id="place-order-btn" style="width:100%;padding:12px;">
+            Place Order Now
           </button>
         </form>
 
-        <aside class="vk-section">
-          <h3 style="margin-top:0;">Order Summary</h3>
+        <aside class="vk-card-panel">
+          <h3 style="margin-top:0;">Bag Summary</h3>
           <div id="checkout-summary">Loading bag…</div>
         </aside>
       </div>
 
-      <section id="order-success-view" class="vk-section" style="display:none;max-width:760px;margin:0 auto;"></section>
+      <section id="order-success-view" class="vk-card-panel" style="display:none;max-width:760px;margin:0 auto;"></section>
     </main>
 
     <script type="module">
@@ -115,7 +115,7 @@
           box.appendChild(pLine);
         }
         const del = makeEl('div', 'summary-line');
-        del.appendChild(makeEl('span', '', 'Delivery'));
+        del.appendChild(makeEl('span', '', 'Shipping'));
         del.appendChild(makeEl('span', '', quote.shippingFee === 0 ? 'FREE' : formatINR(quote.shippingFee)));
         box.appendChild(del);
 
@@ -160,8 +160,8 @@
         success.style.display = 'block';
         success.replaceChildren();
 
-        const title = makeEl('h2', '', '✓ Order Placed Successfully');
-        title.style.color = '#067d62';
+        const title = makeEl('h2', '', '✓ Order Confirmed');
+        title.style.color = 'var(--emerald)';
         success.appendChild(title);
         success.appendChild(makeEl('p', '', `Order ID: ${data.order.id} • Paid via ${data.order.paymentMethod}`));
         success.appendChild(
