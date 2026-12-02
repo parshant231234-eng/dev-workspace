@@ -3,170 +3,497 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VASTRAKART — Modern Apparel &amp; Lifestyle Store</title>
+    <title>VastraKart — Minimal Everyday &amp; Ethnic Apparel</title>
     <link rel="stylesheet" href="/styles/marketplace.css" />
   </head>
   <body>
-    <main class="vk-container">
-      <!-- Split Editorial Hero -->
-      <section class="vk-hero" aria-label="Featured seasonal edit">
-        <div class="vk-hero-copy">
-          <div>
-            <span class="vk-eyebrow">New Season Edit • Up to 43% Off</span>
-            <h1>Tailored for <span class="hl">everyday</span> style.</h1>
-            <p class="vk-hero-sub">
-              European linen, Jaipur block-prints, heavyweight 420 GSM fleece, and raw selvedge denim
-              — crafted for comfort and shipped free above ₹999.
-            </p>
-            <div class="vk-hero-actions">
-              <a class="btn btn-primary" href="/shop">Explore Collection</a>
-              <a class="btn" href="/sell">Sell on VastraKart →</a>
+    <main>
+      <!-- 3. HERO BANNER SLIDER (3 SLIDES) -->
+      <section class="hero-slider" aria-label="Featured collections slider">
+        <div class="hero-track" id="heroTrack">
+          <div class="hero-slide">
+            <img
+              src="/images/hero-wardrobe.jpg"
+              alt="Minimal everyday linen shirt and denim wardrobe lookbook"
+            />
+            <div class="hero-scrim">
+              <div class="vk-section-inner" style="width:100%;">
+                <div class="hero-content">
+                  <h1>Breathable Linen for Everyday India</h1>
+                  <p>Effortless tailored silhouettes crafted from pure cotton and European linen.</p>
+                  <a href="#new-arrivals" class="btn btn-accent">Shop Now</a>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="vk-hero-stats">
-            <div><strong>100% Real Fabrics</strong>Linen, Khadi &amp; Combed Cotton</div>
-            <div><strong>Hover Quick-Add</strong>Pick your size straight on cards</div>
-            <div><strong>14-Day Returns</strong>UPI, Cards &amp; COD Ready</div>
+          <div class="hero-slide">
+            <img
+              src="/images/women-kurta.jpg"
+              alt="Handloom cotton block-print kurta and festive dupatta"
+              loading="lazy"
+            />
+            <div class="hero-scrim">
+              <div class="vk-section-inner" style="width:100%;">
+                <div class="hero-content">
+                  <h1>Modern Festive &amp; Handloom Edits</h1>
+                  <p>Lightweight Jaipur block-prints and silk-blend kurtas for effortless celebrations.</p>
+                  <a href="/shop?category=Ethnic" class="btn btn-accent">Shop Now</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-slide">
+            <img
+              src="/images/men-hoodie.jpg"
+              alt="Heavyweight 420 GSM fleece hoodie and everyday streetwear"
+              loading="lazy"
+            />
+            <div class="hero-scrim">
+              <div class="vk-section-inner" style="width:100%;">
+                <div class="hero-content">
+                  <h1>Heavyweight Streetwear &amp; Denim</h1>
+                  <p>420 GSM brushed fleece and stretch selvedge built for daily movement.</p>
+                  <a href="/shop?category=Men" class="btn btn-accent">Shop Now</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="vk-hero-media">
-          <img
-            src="/images/hero-wardrobe.jpg"
-            alt="Sunlit wardrobe studio featuring linen shirts, denim jackets, and knitwear"
-          />
-          <div class="vk-hero-float">
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides">
+          <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
+        </div>
+      </section>
+
+      <!-- 4. SHOP BY CATEGORY (6 IMAGE TILES) -->
+      <section class="vk-section-band reveal" id="categories">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
             <div>
-              <strong>Season Wardrobe Drop</strong>
-              <div style="font-size:0.78rem;color:#565959;">Men • Women • Ethnic • Kids • Footwear</div>
+              <h2>Shop by Category</h2>
+              <p>Explore everyday staples across Men, Women, Kids &amp; Ethnic wear</p>
             </div>
-            <a class="btn btn-primary btn-sm" href="/shop?deals=1">Shop Deals</a>
+            <a href="/shop" class="btn btn-outline btn-sm">All Categories</a>
+          </div>
+          <div class="category-grid">
+            <a href="/shop?category=Men&q=Shirt" class="category-tile">
+              <img src="/images/men-linen-shirt.jpg" alt="Pure Linen and Casual Shirts" loading="lazy" />
+              <div class="category-overlay"><span>Shirts</span></div>
+            </a>
+            <a href="/shop?category=Women&q=Dress" class="category-tile">
+              <img src="/images/women-midi-dress.jpg" alt="Everyday Dresses and Tops" loading="lazy" />
+              <div class="category-overlay"><span>T-Shirts &amp; Dresses</span></div>
+            </a>
+            <a href="/shop?q=Jeans" class="category-tile">
+              <img src="/images/men-denim-jeans.jpg" alt="Selvedge and Vintage Denim Jeans" loading="lazy" />
+              <div class="category-overlay"><span>Jeans</span></div>
+            </a>
+            <a href="/shop?category=Ethnic" class="category-tile">
+              <img src="/images/men-festive-kurta.jpg" alt="Festive and Cotton Kurtas" loading="lazy" />
+              <div class="category-overlay"><span>Kurtas</span></div>
+            </a>
+            <a href="/shop?q=Hoodie" class="category-tile">
+              <img src="/images/active-windbreaker.jpg" alt="Jackets, Blazers and Windbreakers" loading="lazy" />
+              <div class="category-overlay"><span>Jackets</span></div>
+            </a>
+            <a href="/shop?category=Accessories" class="category-tile">
+              <img src="/images/accessories-tote.jpg" alt="Bags, Totes and Footwear Accessories" loading="lazy" />
+              <div class="category-overlay"><span>Accessories</span></div>
+            </a>
           </div>
         </div>
       </section>
 
-      <!-- Curated Department Bento -->
-      <section class="vk-section" aria-label="Curated collections">
-        <div class="vk-section-head">
-          <div>
-            <h2>Shop by Aesthetic</h2>
-            <p>Curated looks across western, festive ethnic, activewear, and footwear</p>
+      <!-- 5. NEW ARRIVALS (8 PRODUCT CARDS) -->
+      <section class="vk-section-band alt reveal" id="new-arrivals">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>New Arrivals</h2>
+              <p>Fresh seasonal drops tailored for 18–35 India — hover to preview &amp; quick add</p>
+            </div>
+            <a href="/shop" class="btn btn-outline btn-sm">View Full Catalog →</a>
           </div>
-          <a class="vk-text-link" href="/shop">View full catalog</a>
-        </div>
-
-        <div class="bento-grid">
-          <a class="bento-card" href="/shop?category=Men">
-            <img src="/images/men-linen-shirt.jpg" alt="Men's linen & denim edit" />
-            <div class="bento-caption">
-              <div>
-                <strong>Men's Studio</strong>
-                <span>Linen shirts, denim &amp; hoodies</span>
-              </div>
-              <span>→</span>
-            </div>
-          </a>
-
-          <a class="bento-card" href="/shop?category=Women">
-            <img src="/images/women-midi-dress.jpg" alt="Women's western & studio edit" />
-            <div class="bento-caption">
-              <div>
-                <strong>Women's Edit</strong>
-                <span>Dresses, blazers &amp; vintage jeans</span>
-              </div>
-              <span>→</span>
-            </div>
-          </a>
-
-          <a class="bento-card" href="/shop?category=Ethnic">
-            <img src="/images/women-kurta.jpg" alt="Ethnic & festive handloom collection" />
-            <div class="bento-caption">
-              <div>
-                <strong>Ethnic &amp; Festive</strong>
-                <span>Block-prints &amp; silk-blend kurtas</span>
-              </div>
-              <span>→</span>
-            </div>
-          </a>
-
-          <a class="bento-card" href="/shop?category=Footwear">
-            <img src="/images/footwear-sneakers.jpg" alt="Footwear, kids & activewear" />
-            <div class="bento-caption">
-              <div>
-                <strong>Footwear &amp; Carry</strong>
-                <span>Court sneakers &amp; waxed totes</span>
-              </div>
-              <span>→</span>
-            </div>
-          </a>
+          <div class="product-grid" id="newArrivalsGrid"></div>
         </div>
       </section>
 
-      <!-- Live Filterable Drops Grid -->
-      <section class="vk-section" aria-label="Interactive clothing catalog">
-        <div class="vk-section-head">
-          <div>
-            <h2>Latest Drops &amp; Essentials</h2>
-            <p>Hover any card to pick your size and add straight to your bag</p>
+      <!-- 6. OFFER BANNER WITH LIVE COUNTDOWN TIMER -->
+      <section class="vk-section-band reveal" id="offer">
+        <div class="vk-section-inner">
+          <div class="offer-banner">
+            <div class="offer-copy">
+              <span class="offer-kicker">Limited Flash Event</span>
+              <h2>Flat 40% Off + Buy 2 Get 1 Free</h2>
+              <p style="margin:0;color:var(--color-warmgrey);">
+                Refresh your work-to-weekend wardrobe before the flash offer ends.
+              </p>
+              <div class="countdown" aria-label="Sale countdown timer">
+                <div class="countdown-box"><strong id="cdDays">02</strong><span>Days</span></div>
+                <div class="countdown-box"><strong id="cdHours">14</strong><span>Hours</span></div>
+                <div class="countdown-box"><strong id="cdMins">38</strong><span>Mins</span></div>
+                <div class="countdown-box"><strong id="cdSecs">59</strong><span>Secs</span></div>
+              </div>
+              <div>
+                <a href="/shop?deals=1" class="btn btn-accent">Shop Flash Sale</a>
+              </div>
+            </div>
+            <div class="offer-media">
+              <img
+                src="/images/women-blazer.jpg"
+                alt="Curated tailored blazer and wardrobe essentials on sale"
+                loading="lazy"
+              />
+            </div>
           </div>
-          <a class="vk-text-link" href="/shop">Open advanced filters</a>
         </div>
-
-        <div class="cat-strip" id="home-cat-tabs" role="tablist" aria-label="Filter drops">
-          <button type="button" class="chip-tab active" data-cat="all">All Drops</button>
-          <button type="button" class="chip-tab" data-cat="Men">Men</button>
-          <button type="button" class="chip-tab" data-cat="Women">Women</button>
-          <button type="button" class="chip-tab" data-cat="Ethnic">Ethnic &amp; Festive</button>
-          <button type="button" class="chip-tab" data-cat="Kids">Kids</button>
-          <button type="button" class="chip-tab" data-cat="Activewear">Activewear</button>
-          <button type="button" class="chip-tab" data-cat="Footwear">Footwear</button>
-          <button type="button" class="chip-tab" data-cat="Accessories">Accessories</button>
-        </div>
-
-        <div class="product-grid" id="home-drops-grid"></div>
       </section>
 
-      <!-- Seller Studio Callout -->
-      <section class="seller-banner">
-        <div>
-          <h2>Sell every type of clothing on VastraKart Studio</h2>
-          <p>
-            Upload real product photography, configure MRP, deal discounts, sizes, colors, and
-            live stock in under 30 seconds.
-          </p>
+      <!-- 7. BEST SELLERS CAROUSEL -->
+      <section class="vk-section-band reveal" id="best-sellers">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>Best Sellers</h2>
+              <p>Top-rated fits loved by shoppers across India</p>
+            </div>
+            <div class="carousel-controls">
+              <button type="button" class="vk-pill-btn" id="prevCarousel" aria-label="Scroll left">‹</button>
+              <button type="button" class="vk-pill-btn" id="nextCarousel" aria-label="Scroll right">›</button>
+            </div>
+          </div>
+          <div class="carousel-track" id="bestsellersTrack"></div>
         </div>
-        <a class="btn" href="/sell">+ Open Seller Studio</a>
+      </section>
+
+      <!-- 8. SHOP THE LOOK (INTERACTIVE HOTSPOTS) -->
+      <section class="vk-section-band alt reveal" id="shop-the-look">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>Shop the Look</h2>
+              <p>Click any coral hotspot dot on the lookbook to inspect &amp; add the garment</p>
+            </div>
+          </div>
+          <div class="look-container" id="lookContainer">
+            <img
+              src="/images/hero-wardrobe.jpg"
+              alt="Curated studio wardrobe with linen shirts, indigo denim jackets, and knitwear"
+              loading="lazy"
+            />
+            <button
+              type="button"
+              class="hotspot-dot"
+              style="top: 42%; left: 68%;"
+              data-look="0"
+              aria-label="Shop Pure Linen Shirt"
+            ></button>
+            <button
+              type="button"
+              class="hotspot-dot"
+              style="top: 45%; left: 86%;"
+              data-look="1"
+              aria-label="Shop Selvedge Denim"
+            ></button>
+            <button
+              type="button"
+              class="hotspot-dot"
+              style="top: 76%; left: 59%;"
+              data-look="2"
+              aria-label="Shop Heavyweight Fleece"
+            ></button>
+
+            <div class="hotspot-popup" id="hotspotPopup" role="dialog" aria-label="Look item">
+              <strong id="hsName" style="display:block; margin-bottom:4px; font-size:0.95rem;"></strong>
+              <div id="hsPrice" style="font-weight:700; color:var(--color-accent); margin-bottom:10px;"></div>
+              <button type="button" class="btn btn-accent btn-sm" id="hsAddBtn" style="width:100%;">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. WHY CHOOSE US (TRUST BADGES) -->
+      <section class="vk-section-band reveal" id="why-us">
+        <div class="vk-section-inner">
+          <div class="trust-grid">
+            <div class="trust-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <h3>Easy 7-Day Returns</h3>
+              <p>Free doorstep pickup &amp; instant size replacement</p>
+            </div>
+            <div class="trust-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <h3>Secure Payments</h3>
+              <p>Encrypted UPI, Cards &amp; NetBanking checkout</p>
+            </div>
+            <div class="trust-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+              <h3>Cash on Delivery</h3>
+              <p>Convenient doorstep payment across India</p>
+            </div>
+            <div class="trust-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+              <h3>Fast Delivery</h3>
+              <p>24-hour dispatch &amp; free shipping above ₹999</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. CUSTOMER REVIEWS (3 CARDS) -->
+      <section class="vk-section-band alt reveal" id="reviews">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>Loved by 50,000+ Shoppers</h2>
+              <p>Real fabric &amp; sizing reviews from verified buyers</p>
+            </div>
+          </div>
+          <div class="reviews-grid">
+            <article class="review-card">
+              <div class="star-rating">★★★★★</div>
+              <p>"Proper airy linen fabric, zero transparency, and the sage olive shade looks crisp in daylight."</p>
+              <strong>Rohan Malhotra</strong><span class="verified-tag">Verified Buyer</span>
+            </article>
+            <article class="review-card">
+              <div class="star-rating">★★★★★</div>
+              <p>"Ordered the ivory block-print kurta set for office and festive wear. Drape and stitching are lovely."</p>
+              <strong>Meera Krishnan</strong><span class="verified-tag">Verified Buyer</span>
+            </article>
+            <article class="review-card">
+              <div class="star-rating">★★★★★</div>
+              <p>"Fast delivery to Bengaluru and super thick 420 GSM fleece hoodie that keeps its shape after washing."</p>
+              <strong>Kabir Mehta</strong><span class="verified-tag">Verified Buyer</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECENTLY VIEWED & YOU MAY ALSO LIKE STRIP -->
+      <section class="vk-section-band reveal" id="discovery-strip">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>Recently Viewed &amp; You May Also Like</h2>
+              <p>Curated picks based on your browsing session</p>
+            </div>
+          </div>
+          <div class="product-grid" id="discoveryGrid"></div>
+        </div>
+      </section>
+
+      <!-- 11. INSTAGRAM GALLERY (6 SQUARE PHOTOS) -->
+      <section class="vk-section-band alt reveal" id="instagram">
+        <div class="vk-section-inner">
+          <div class="vk-section-head">
+            <div>
+              <h2>@vastrakart on Instagram</h2>
+              <p>Tag #WornWithVastra to be featured in our lookbook</p>
+            </div>
+            <a href="#newsletter" class="btn btn-outline btn-sm">Follow Us</a>
+          </div>
+          <div class="ig-grid">
+            <a href="/product?id=vk-men-linen-01" class="ig-tile">
+              <img src="/images/men-linen-shirt.jpg" alt="Sage linen shirt community look" loading="lazy" />
+            </a>
+            <a href="/product?id=vk-women-kurta-01" class="ig-tile">
+              <img src="/images/women-kurta.jpg" alt="Jaipur block-print kurta styling" loading="lazy" />
+            </a>
+            <a href="/product?id=vk-women-dress-01" class="ig-tile">
+              <img src="/images/women-midi-dress.jpg" alt="Terracotta pleated midi dress look" loading="lazy" />
+            </a>
+            <a href="/product?id=vk-kids-set-01" class="ig-tile">
+              <img src="/images/kids-set.jpg" alt="Kids colorblock co-ord set" loading="lazy" />
+            </a>
+            <a href="/product?id=vk-foot-sneaker-01" class="ig-tile">
+              <img src="/images/footwear-sneakers.jpg" alt="Minimalist everyday leather sneakers" loading="lazy" />
+            </a>
+            <a href="/product?id=vk-men-festive-01" class="ig-tile">
+              <img src="/images/men-festive-kurta.jpg" alt="Deep maroon festive silk kurta" loading="lazy" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. NEWSLETTER SECTION -->
+      <section class="vk-section-band reveal" id="newsletter">
+        <div class="vk-section-inner">
+          <div class="newsletter-box">
+            <h2 style="margin:0; font-size:clamp(1.6rem, 2.8vw, 2.2rem);">
+              Get 10% off on your first order
+            </h2>
+            <p style="margin:8px 0 0; color:var(--color-warmgrey);">
+              Subscribe for early access to new clothing drops, restocks, and private sales.
+            </p>
+            <form class="newsletter-form" id="newsletterForm">
+              <input
+                type="email"
+                id="newsletterEmail"
+                placeholder="Enter your email address"
+                required
+                aria-label="Email address"
+              />
+              <button type="submit" class="btn btn-accent">Subscribe</button>
+            </form>
+          </div>
+        </div>
       </section>
     </main>
 
     <script type="module">
-      import { initMarketplaceShell, renderProductCard } from '/scripts/shared.js';
+      import {
+        addToCart,
+        formatINR,
+        getRecentlyViewed,
+        initMarketplaceShell,
+        renderProductCard,
+        showToast,
+      } from '/scripts/shared.js';
 
       initMarketplaceShell('all');
 
-      const grid = document.getElementById('home-drops-grid');
-      const tabs = document.querySelectorAll('#home-cat-tabs .chip-tab');
+      let allProducts = [];
 
-      async function loadDrops(category = 'all') {
-        const qs = category === 'all' ? 'sort=rating' : `category=${encodeURIComponent(category)}&sort=rating`;
-        const res = await fetch(`/api/products?${qs}`);
-        const data = await res.json();
-        grid.replaceChildren();
-        for (const item of data.items || []) {
-          grid.appendChild(renderProductCard(item));
-        }
+      // Hero Slider Auto-play + Dots
+      let currentSlide = 0;
+      const heroTrack = document.getElementById('heroTrack');
+      const heroDots = document.querySelectorAll('.hero-dot');
+      function goToSlide(idx) {
+        currentSlide = (idx + 3) % 3;
+        heroTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+        heroDots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
       }
+      heroDots.forEach((dot) => {
+        dot.addEventListener('click', () => goToSlide(Number(dot.dataset.slide)));
+      });
+      setInterval(() => goToSlide(currentSlide + 1), 5000);
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tabs.forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          loadDrops(tab.dataset.cat);
-        });
+      // Offer Countdown Timer
+      let remainingSecs = 2 * 86400 + 14 * 3600 + 38 * 60 + 59;
+      setInterval(() => {
+        remainingSecs = Math.max(0, remainingSecs - 1);
+        document.getElementById('cdDays').textContent = String(Math.floor(remainingSecs / 86400)).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(Math.floor((remainingSecs % 86400) / 3600)).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(Math.floor((remainingSecs % 3600) / 60)).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(remainingSecs % 60).padStart(2, '0');
+      }, 1000);
+
+      // Best Sellers Carousel Arrows
+      document.getElementById('prevCarousel').addEventListener('click', () => {
+        document.getElementById('bestsellersTrack').scrollBy({ left: -280, behavior: 'smooth' });
+      });
+      document.getElementById('nextCarousel').addEventListener('click', () => {
+        document.getElementById('bestsellersTrack').scrollBy({ left: 280, behavior: 'smooth' });
       });
 
-      loadDrops('all');
+      // Shop the Look Hotspots
+      const LOOK_MAP = [
+        { id: 'vk-men-linen-01', top: '42%', left: '68%' },
+        { id: 'vk-men-jeans-01', top: '45%', left: '84%' },
+        { id: 'vk-men-hoodie-01', top: '76%', left: '59%' },
+      ];
+      let activeHotspotProduct = null;
+      const hotspotPopup = document.getElementById('hotspotPopup');
+      document.querySelectorAll('.hotspot-dot').forEach((dot) => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cfg = LOOK_MAP[Number(dot.dataset.look)];
+          const product = allProducts.find((p) => p.id === cfg.id);
+          if (!product) return;
+          activeHotspotProduct = product;
+          document.getElementById('hsName').textContent = product.title;
+          document.getElementById('hsPrice').textContent = formatINR(product.price);
+          hotspotPopup.style.top = cfg.top;
+          hotspotPopup.style.left = cfg.left;
+          hotspotPopup.classList.add('open');
+        });
+      });
+      document.getElementById('hsAddBtn').addEventListener('click', () => {
+        if (!activeHotspotProduct) return;
+        addToCart({
+          productId: activeHotspotProduct.id,
+          size: activeHotspotProduct.sizes?.[0] || 'M',
+          color: activeHotspotProduct.colors?.[0]?.name || 'Default',
+          quantity: 1,
+        });
+        hotspotPopup.classList.remove('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('lookContainer').contains(e.target)) {
+          hotspotPopup.classList.remove('open');
+        }
+      });
+
+      // Newsletter Subscription
+      document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('Subscribed! Use code VASTRA10 for 10% off your first order.');
+        e.target.reset();
+      });
+
+      // Fade-in Observer
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        },
+        { threshold: 0.08 },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      async function loadHomeCatalog() {
+        const [newRes, bestRes] = await Promise.all([
+          fetch('/api/products?sort=newest'),
+          fetch('/api/products?sort=rating'),
+        ]);
+        const newData = await newRes.json();
+        const bestData = await bestRes.json();
+        allProducts = newData.items || [];
+
+        const newGrid = document.getElementById('newArrivalsGrid');
+        newGrid.replaceChildren();
+        allProducts.slice(0, 8).forEach((item) => newGrid.appendChild(renderProductCard(item)));
+
+        const bestTrack = document.getElementById('bestsellersTrack');
+        bestTrack.replaceChildren();
+        (bestData.items || []).slice(0, 6).forEach((item) => {
+          bestTrack.appendChild(renderProductCard(item, { isCarousel: true }));
+        });
+
+        const recentIds = getRecentlyViewed();
+        const discoveryGrid = document.getElementById('discoveryGrid');
+        discoveryGrid.replaceChildren();
+        const recentProducts = recentIds
+          .map((id) => allProducts.find((p) => p.id === id))
+          .filter(Boolean);
+        const fallback = allProducts.filter((p) => !recentProducts.some((r) => r.id === p.id));
+        [...recentProducts, ...fallback].slice(0, 4).forEach((item) => {
+          discoveryGrid.appendChild(renderProductCard(item));
+        });
+      }
+
+      loadHomeCatalog();
     </script>
   </body>
 </html>
